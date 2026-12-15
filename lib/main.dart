@@ -1285,25 +1285,25 @@ class _AnimatedPetAvatarState extends State<_AnimatedPetAvatar>
   late final AnimationController _controller;
   late final Animation<double> _float;
   late final Animation<double> _scale;
+  late final Animation<double> _tilt;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1900),
+      duration: const Duration(milliseconds: 2300),
     )..repeat(reverse: true);
-    final curve = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
-    _float = Tween<double>(begin: -5, end: 5).animate(curve);
-    _scale = Tween<double>(begin: .97, end: 1.025).animate(curve);
+    final curve = CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic);
+    _float = Tween<double>(begin: 4, end: -5).animate(curve);
+    _scale = Tween<double>(begin: .965, end: 1.025).animate(curve);
+    _tilt = Tween<double>(begin: -.025, end: .025).animate(curve);
   }
 
   @override
   void didUpdateWidget(covariant _AnimatedPetAvatar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.pet != widget.pet) {
-      _controller.forward(from: 0);
-    }
+    if (oldWidget.pet != widget.pet) _controller.forward(from: 0);
   }
 
   @override
@@ -1318,13 +1318,84 @@ class _AnimatedPetAvatarState extends State<_AnimatedPetAvatar>
       animation: _controller,
       builder: (context, child) => Transform.translate(
         offset: Offset(0, _float.value),
-        child: Transform.scale(scale: _scale.value, child: child),
+        child: Transform.rotate(
+          angle: _tilt.value,
+          child: Transform.scale(scale: _scale.value, child: child),
+        ),
       ),
-      child: Text(widget.pet, style: const TextStyle(
-        fontSize: 105, height: 1, shadows: [
-          Shadow(color: Color(0x443B1B1B), blurRadius: 14, offset: Offset(0, 9)),
-        ],
-      )),
+      child: SizedBox(
+        width: 154,
+        height: 154,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 132,
+              height: 132,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const RadialGradient(
+                  center: Alignment(-.35, -.42),
+                  radius: .9,
+                  colors: [Color(0xFFFFF2E8), Color(0xFFFFC4AD), Color(0xFFE99A8B)],
+                  stops: [0, .62, 1],
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF7E3033).withValues(alpha: .18),
+                    blurRadius: 22,
+                    offset: const Offset(0, 12),
+                  ),
+                  const BoxShadow(
+                    color: Color(0x55FFFFFF),
+                    blurRadius: 8,
+                    offset: Offset(-5, -5),
+                  ),
+                ],
+                border: Border.all(color: Colors.white.withValues(alpha: .75), width: 2),
+              ),
+            ),
+            Positioned(
+              top: 17,
+              left: 28,
+              child: Container(
+                width: 35,
+                height: 13,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: .38),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+              ),
+            ),
+            Text(
+              widget.pet,
+              style: const TextStyle(
+                fontSize: 103,
+                height: 1,
+                shadows: [
+                  Shadow(color: Color(0x663B1B1B), blurRadius: 17, offset: Offset(0, 11)),
+                  Shadow(color: Color(0x44FFFFFF), blurRadius: 3, offset: Offset(-2, -2)),
+                ],
+              ),
+            ),
+            Positioned(
+              bottom: 11,
+              right: 17,
+              child: Container(
+                width: 25,
+                height: 25,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFE7B1),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                  boxShadow: const [BoxShadow(color: Color(0x443B1B1B), blurRadius: 7, offset: Offset(0, 3))],
+                ),
+                child: const Icon(Icons.auto_awesome_rounded, size: 13, color: Color(0xFFB46A38)),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
