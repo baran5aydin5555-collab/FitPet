@@ -335,6 +335,20 @@ class _FitPetHomeState extends State<FitPetHome> {
     });
   }
 
+  List<Map<String, dynamic>> get _personalRecords {
+    final records = <String, Map<String, dynamic>>{};
+    for (final workout in _workouts) {
+      final name = (workout['exercise'] as String? ?? '').trim();
+      if (name.isEmpty) continue;
+      final weight = double.tryParse('${workout['weight']}'.replaceAll(',', '.')) ?? 0;
+      final reps = int.tryParse('${workout['reps']}') ?? 0;
+      final current = records.putIfAbsent(name, () => {'exercise': name, 'weight': 0.0, 'reps': 0});
+      if (weight > (current['weight'] as double)) current['weight'] = weight;
+      if (reps > (current['reps'] as int)) current['reps'] = reps;
+    }
+    return records.values.toList()..sort((a, b) => (b['weight'] as double).compareTo(a['weight'] as double));
+  }
+
   static const _icons = [
     Icons.grid_view_rounded, Icons.pets_rounded, Icons.fitness_center_rounded,
     Icons.restaurant_rounded, Icons.flag_rounded, Icons.insights_rounded,
@@ -619,6 +633,21 @@ class _FitPetHomeState extends State<FitPetHome> {
           ]),
         )),
         const SizedBox(height: 14),
+        if (_personalRecords.isNotEmpty) ...[
+          Text('Kişisel rekorların', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          Card(child: Column(children: [
+            for (final record in _personalRecords.take(5))
+              ListTile(
+                dense: true,
+                leading: const Icon(Icons.emoji_events_rounded),
+                title: Text(record['exercise'] as String, style: const TextStyle(fontWeight: FontWeight.bold)),
+                subtitle: Text('En yüksek ağırlık: ${(record['weight'] as double).toStringAsFixed(1)} kg'),
+                trailing: Text('${record['reps']} tekrar'),
+              ),
+          ])),
+          const SizedBox(height: 14),
+        ],
         if (_workouts.isEmpty)
           const Card(child: Padding(
             padding: EdgeInsets.all(22),
