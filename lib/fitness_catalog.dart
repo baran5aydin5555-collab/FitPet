@@ -218,5 +218,30 @@ List<WorkoutProgram> generateWorkoutPrograms({
       restSeconds: rest,
     ));
   }
+
   return programs;
+}
+
+WorkoutProgram recommendWorkoutProgram(List<WorkoutProgram> programs) {
+  if (programs.isEmpty) {
+    throw ArgumentError.value(programs, 'programs', 'At least one program is required.');
+  }
+  int score(WorkoutProgram program) {
+    var value = 0;
+    final days = program.daysPerWeek;
+    if (program.goal == 'Güç kazanma' && program.name == 'Temel hareketler') value += 8;
+    if ((program.goal == 'Yağ kaybı' || program.goal == 'Dayanıklılık') &&
+        program.name == 'Hacim ve kondisyon') value += 8;
+    if ((program.goal == 'Kas geliştirme' || program.goal == 'Kilo alma') &&
+        program.name == 'İtme / çekme / bacak') value += 5;
+    if (days <= 3 && program.name == 'Dengeli tüm vücut') value += 7;
+    if (days == 4 && program.name == 'Üst / alt vücut') value += 7;
+    if (days >= 5 && program.name == 'İtme / çekme / bacak') value += 7;
+    if (program.experience == 'Başlangıç' &&
+        program.name == 'Dengeli tüm vücut') value += 3;
+    return value;
+  }
+
+  return programs.reduce((best, candidate) =>
+      score(candidate) > score(best) ? candidate : best);
 }
