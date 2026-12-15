@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'onboarding.dart';
 
 void main() => runApp(const FitPetApp());
 
@@ -11,6 +13,38 @@ class FitPetApp extends StatefulWidget {
 
 class _FitPetAppState extends State<FitPetApp> {
   ThemeMode _mode = ThemeMode.dark;
+  SharedPreferences? _prefs;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPreferences();
+  }
+
+  Future<void> _loadPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _prefs = prefs;
+      _mode = prefs.getBool('darkTheme') == false ? ThemeMode.light : ThemeMode.dark;
+      _loading = false;
+    });
+  }
+
+  Future<void> _finishOnboarding(String userName, String petName, String pet, String goal) async {
+    await _prefs?.setString('userName', userName);
+    await _prefs?.setString('petName', petName);
+    await _prefs?.setString('pet', pet);
+    await _prefs?.setString('goal', goal);
+    await _prefs?.setBool('onboardingComplete', true);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _changeTheme(ThemeMode mode) async {
+    setState(() => _mode = mode);
+    await _prefs?.setBool('darkTheme', mode == ThemeMode.dark);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,16 +72,18 @@ class _FitPetAppState extends State<FitPetApp> {
           margin: EdgeInsets.zero,
         ),
       ),
-      home: FitPetHome(
-        onThemeChanged: (mode) => setState(() => _mode = mode),
-        themeMode: _mode,
-      ),
+      home: _loading
+          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          : (_prefs?.getBool('onboardingComplete') == true
+              ? FitPetHome(prefs: _prefs!, onThemeChanged: _changeTheme, themeMode: _mode)
+              : OnboardingFlow(onComplete: _finishOnboarding)),
     );
   }
 }
 
 class FitPetHome extends StatefulWidget {
-  const FitPetHome({super.key, required this.onThemeChanged, required this.themeMode});
+  const FitPetHome({super.key, required this.prefs, required this.onThemeChanged, required this.themeMode});
+  final SharedPreferences prefs;
   final ValueChanged<ThemeMode> onThemeChanged;
   final ThemeMode themeMode;
 
@@ -57,10 +93,49 @@ class FitPetHome extends StatefulWidget {
 
 class _FitPetHomeState extends State<FitPetHome> {
   int _tab = 0;
-  int _water = 3;
-  int _xp = 240;
-  String _pet = '🐺';
-  String _petName = 'Luna';
+  late int _water;
+  late int _xp;
+  late String _pet;
+  late String _petName;
+  late String _userName;
+  late String _goal;
+  late final TextEditingController _petNameController;
+
+  @override
+  void initState() {
+    super.initState();
+    _water = widget.prefs.getInt('water') ?? 0;
+    _xp = widget.prefs.getInt('xp') ?? 0;
+    _pet = widget.prefs.getString('pet') ?? '🐺';
+    _petName = widget.prefs.getString('petName') ?? 'Luna';
+    _userName = widget.prefs.getString('userName') ?? 'Dostum';
+    _goal = widget.prefs.getString('goal') ?? 'Formda kalma';
+    _petNameController = TextEditingController(text: _petName);
+  }
+
+  @override
+  void dispose() {
+    _petNameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _setWater(int value) async {
+    setState(() => _water = value.clamp(0, 8));
+    await widget.prefs.setInt('water', _water);
+  }
+
+  Future<void> _addXp(int value) async {
+    setState(() => _xp = (_xp + value).clamp(0, 999999));
+    await widget.prefs.setInt('xp', _xp);
+  }
+
+  Future<void> _savePet() async {
+    final name = _petNameController.text.trim();
+    if (name.isEmpty) return;
+    setState(() => _petName = name);
+    await widget.prefs.setString('petName', name);
+    await widget.prefs.setString('pet', _pet);
+  }
 
   final _pages = const [
     'Ana Sayfa', 'Companion', 'Antrenman', 'Beslenme', 'Görevler', 'İstatistikler'
@@ -113,7 +188,7 @@ class _FitPetHomeState extends State<FitPetHome> {
               const SizedBox(width: 12),
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(_petName, style: const TextStyle(fontWeight: FontWeight.bold)),
-                Text('Seviye 4 • $_xp XP', style: Theme.of(context).textTheme.bodySmall),
+                Text('$_xp XP • $_goal', style: Theme.of(context).textTheme.bodySmall),
               ]),
             ]),
           ),
@@ -174,7 +249,7 @@ class _FitPetHomeState extends State<FitPetHome> {
               fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2,
             )),
             const SizedBox(height: 5),
-            Text('Bugün harika\\nbir gün olacak.', style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+            Text('Merhaba, $_userName!', style: Theme.of(context).textTheme.headlineMedium?.copyWith(
               fontWeight: FontWeight.w800, height: 1.12, letterSpacing: -.8,
             )),
           ]),
@@ -197,7 +272,7 @@ class _FitPetHomeState extends State<FitPetHome> {
             _goalRow(context, Icons.water_drop_rounded, 'Su tüketimi', '$_water / 8 bardak',
               _water / 8, const Color(0xFF63B8F5),
               trailing: IconButton(
-                onPressed: () => setState(() => _water = (_water + 1).clamp(0, 8)),
+                onPressed: () => _setWater(_water + 1),
                 icon: const Icon(Icons.add_circle_rounded, color: Color(0xFF63B8F5)),
               ),
             ),
@@ -313,7 +388,7 @@ class _FitPetHomeState extends State<FitPetHome> {
         const SizedBox(height: 14),
         Row(children: [
           Expanded(child: OutlinedButton.icon(
-            onPressed: () => setState(() => _xp = (_xp + 10).clamp(0, 300)),
+            onPressed: () => _addXp(10),
             icon: const Icon(Icons.favorite_border_rounded, size: 17),
             label: const Text('Sev'),
             style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white24)),
@@ -396,13 +471,13 @@ class _FitPetHomeState extends State<FitPetHome> {
           Wrap(spacing: 10, children: [
             for (final p in ['🐺', '🦊', '🐱', '🐶', '🐼', '🐰'])
               ChoiceChip(label: Text(p, style: const TextStyle(fontSize: 24)), selected: _pet == p,
-                onSelected: (_) => setState(() => _pet = p)),
+                onSelected: (_) => setState(() { _pet = p; _savePet(); })),
           ]),
           const SizedBox(height: 12),
           TextField(
             decoration: const InputDecoration(labelText: 'Companion adı', border: OutlineInputBorder()),
-            controller: TextEditingController(text: _petName),
-            onChanged: (v) => _petName = v,
+            controller: _petNameController,
+            onSubmitted: (_) => _savePet(),
           ),
         ]))),
       ] else if (index == 2) ...[
@@ -412,8 +487,8 @@ class _FitPetHomeState extends State<FitPetHome> {
         _actionCard(context, Icons.add_circle_rounded, 'Öğün ekle', 'Yediklerini günlük beslenme günlüğüne kaydet.', () => _showMessage(context, 'Beslenme günlüğü sıradaki geliştirme aşamasında.')),
         _actionCard(context, Icons.pie_chart_rounded, 'Makro hedeflerin', 'Kalori, protein, karbonhidrat ve yağ takibi.', () => _showMessage(context, 'Makro hedefleri yakında.')),
       ] else if (index == 4) ...[
-        _actionCard(context, Icons.flag_rounded, 'İlk adımı at', '20 dakika hareket et • +50 XP', () => setState(() => _xp = (_xp + 50).clamp(0, 300))),
-        _actionCard(context, Icons.water_drop_rounded, 'Su ustası', '8 bardak su iç • ilerleme: $_water/8', () => setState(() => _water = 8)),
+        _actionCard(context, Icons.flag_rounded, 'İlk adımı at', '20 dakika hareket et • +50 XP', () => _addXp(50)),
+        _actionCard(context, Icons.water_drop_rounded, 'Su ustası', '8 bardak su iç • ilerleme: $_water/8', () => _setWater(8)),
       ] else if (index == 5) ...[
         _metric(context, 'Toplam XP', '$_xp', 'Companion deneyimi', Icons.bolt_rounded),
         const SizedBox(height: 12),
