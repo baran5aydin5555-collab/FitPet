@@ -24,4 +24,38 @@ void main() {
     final plan = buildWorkoutPlan(focus: 'Alt vücut', durationMinutes: 60, experience: 'Başlangıç');
     expect(plan.length, 3);
   });
+
+  test('every supported goal receives five distinct program options', () {
+    for (final goal in ['Kas geliştirme', 'Yağ kaybı', 'Güç kazanma', 'Dayanıklılık', 'Formda kalma', 'Kilo alma']) {
+      final programs = generateWorkoutPrograms(goal: goal, daysPerWeek: 3, durationMinutes: 40, experience: 'Orta');
+      expect(programs, hasLength(5), reason: goal);
+      expect(programs.map((program) => program.name).toSet(), hasLength(5));
+      expect(programs.every((program) => program.goal == goal), isTrue);
+    }
+  });
+
+  test('weekly program follows selected training day count', () {
+    for (var days = 1; days <= 7; days++) {
+      final programs = generateWorkoutPrograms(goal: 'Kas geliştirme', daysPerWeek: days, durationMinutes: 40, experience: 'Başlangıç');
+      expect(programs, hasLength(5));
+      for (final program in programs) {
+        expect(program.sessions, hasLength(days));
+      }
+    }
+  });
+
+  test('six and seven day schedules include active recovery', () {
+    final sixDay = generateWorkoutPrograms(goal: 'Formda kalma', daysPerWeek: 6, durationMinutes: 40, experience: 'Orta').first;
+    final sevenDay = generateWorkoutPrograms(goal: 'Formda kalma', daysPerWeek: 7, durationMinutes: 40, experience: 'Orta').first;
+    expect(sixDay.sessions.where((session) => session.isRecovery).length, 1);
+    expect(sevenDay.sessions.where((session) => session.isRecovery).length, 2);
+  });
+
+  test('goal changes training prescription', () {
+    final strength = generateWorkoutPrograms(goal: 'Güç kazanma', daysPerWeek: 3, durationMinutes: 40, experience: 'İleri').first;
+    final endurance = generateWorkoutPrograms(goal: 'Dayanıklılık', daysPerWeek: 3, durationMinutes: 40, experience: 'İleri').first;
+    expect(strength.reps, '5–8');
+    expect(endurance.reps, '12–15');
+    expect(strength.restSeconds, greaterThan(endurance.restSeconds));
+  });
 }
