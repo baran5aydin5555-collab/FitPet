@@ -1478,8 +1478,18 @@ class _AnimatedPetAvatar extends StatelessWidget {
   final String pet;
 
   // CC0 low-poly wolf GLB. The model is a genuine 3D mesh, not an emoji or a rendered image.
-  static const String _wolfModel =
-      'https://cdn.mint.gg/owned-artifacts/daded78493d3325e059274a8e00d6f49f46e78279037d5191ab058929eaefc8f';
+  static const Map<String, String> _models = {
+    '🐺': 'https://cdn.mint.gg/owned-artifacts/daded78493d3325e059274a8e00d6f49f46e78279037d5191ab058929eaefc8f',
+    '🦊': 'https://cdn.mint.gg/owned-artifacts/45d826043d99d31be8fc5d3273db714f7bf42e739fc2e9fd34281bb6268360eb',
+    '🐱': 'https://cdn.mint.gg/owned-artifacts/59d0bcd2bcbb84cf26430d14743dede2d653d72da53652c809be48c95d5e380c',
+    '🐶': 'https://cdn.mint.gg/owned-artifacts/a4e42337d863343e6b83960ff9fb3b8971b2a491c9c6dcea89a6dd8a8f590626',
+    '🐼': 'https://cdn.mint.gg/owned-artifacts/02dd142f24e1cc9e6680eb7592af321eb5005f8b8dca4b9fb3ac9155365c60cc',
+    '🐰': 'https://cdn.mint.gg/owned-artifacts/02f0e453b83afbc2ab65262709c819ec177f2066e6e59c50621564dca1c0db13',
+    '🦁': 'https://cdn.mint.gg/owned-artifacts/6309397534c42b5406fb8be85824871b3be3a3d7860f88bb8a8983d95825bb3d',
+    '🐯': 'https://cdn.mint.gg/owned-artifacts/663edb92a2555880a6eb590678b8e3b97e12df806d8d2aebda823c8d26c2d63c',
+    '🦌': 'https://cdn.mint.gg/owned-artifacts/82a5eb742b28fff7bd6cb461f270030a3e0058be647c05aaa0c31ab3d81e9881',
+    '🐻': 'https://cdn.mint.gg/owned-artifacts/d099fa686ec1f9ccada31381461704c2fd7b4376be88a2ab165204aa8a2fad30',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -1487,7 +1497,7 @@ class _AnimatedPetAvatar extends StatelessWidget {
       width: 220,
       height: 220,
       child: ModelViewer(
-        src: _wolfModel,
+        src: _models[pet] ?? _models['🐺']!,
         alt: 'FitPet Companion 3D animal',
         backgroundColor: Colors.transparent,
         cameraControls: true,
@@ -1496,7 +1506,6 @@ class _AnimatedPetAvatar extends StatelessWidget {
         ar: false,
         shadowIntensity: 0.8,
         exposure: 1.0,
-        cameraOrbit: '0deg 75deg 2.6m',
       ),
     );
   }
