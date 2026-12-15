@@ -51,7 +51,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            const Icon(Icons.pets_rounded, color: Color(0xFFB49AFF), size: 28),
+            const Icon(Icons.pets_rounded, color: Color(0xFF648D78), size: 28),
             const SizedBox(width: 9),
             const Text('FitPet', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 21)),
             const Spacer(),
@@ -79,7 +79,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     if (step == 0) {
       return Column(key: const ValueKey(0), mainAxisAlignment: MainAxisAlignment.center, children: [
         Container(width: 190, height: 190, decoration: BoxDecoration(shape: BoxShape.circle,
-          gradient: RadialGradient(colors: [const Color(0xFF9B7BFF).withValues(alpha: .32), Colors.transparent])),
+          gradient: RadialGradient(colors: [const Color(0xFFB7CFC0).withValues(alpha: .32), Colors.transparent])),
           child: const Center(child: Text('🐺', style: TextStyle(fontSize: 112)))),
         const SizedBox(height: 22),
         Text('Gelişimin bir maceraya dönüşsün.', textAlign: TextAlign.center,
