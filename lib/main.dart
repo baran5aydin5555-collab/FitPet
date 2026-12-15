@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
 import 'onboarding.dart';
 import 'fitness_catalog.dart';
+import 'content_library.dart';
 
 void main() => runApp(const FitPetApp());
 
@@ -1223,30 +1224,60 @@ class _FitPetHomeState extends State<FitPetHome> {
 
   Future<void> _browseExercises() async {
     final searchController = TextEditingController();
+    const categories = ['Tümü', 'Egzersiz', 'Yemek fikri', 'Beslenme', 'Toparlanma', 'Koç mesajı'];
+    String selectedCategory = 'Tümü';
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      showDragHandle: true,
       builder: (sheetContext) => StatefulBuilder(builder: (context, refresh) {
-        final results = searchExercises(searchController.text);
+        final results = searchFitPetContent(searchController.text, category: selectedCategory == 'Tümü' ? null : selectedCategory);
         return SafeArea(child: Padding(
-          padding: EdgeInsets.fromLTRB(20, 16, 20, MediaQuery.of(context).viewInsets.bottom + 20),
-          child: SizedBox(height: MediaQuery.of(context).size.height * .72, child: Column(
+          padding: EdgeInsets.fromLTRB(18, 8, 18, MediaQuery.of(context).viewInsets.bottom + 18),
+          child: SizedBox(height: MediaQuery.of(context).size.height * .78, child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Egzersiz kütüphanesi', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
-              TextField(controller: searchController, onChanged: (_) => refresh(() {}), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Hareket, kas grubu veya ekipman ara', border: OutlineInputBorder())),
+              Row(children: [
+                Expanded(child: Text('FitPet içerik dünyası', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900))),
+                Text('${fitPetContentLibrary.length} içerik', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: const Color(0xFF648D78), fontWeight: FontWeight.w800)),
+              ]),
+              const SizedBox(height: 5),
+              Text('Egzersizden beslenmeye, toparlanmadan pet koçuna kadar keşfet.', style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 13),
+              TextField(controller: searchController, onChanged: (_) => refresh(() {}), decoration: const InputDecoration(prefixIcon: Icon(Icons.search_rounded), hintText: 'İçerik ara...', border: OutlineInputBorder())),
               const SizedBox(height: 10),
-              Expanded(child: ListView.builder(itemCount: results.length, itemBuilder: (context, index) {
-                final exercise = results[index];
-                return ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: CircleAvatar(child: Icon(Icons.fitness_center_rounded)),
-                  title: Text(exercise.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text('${exercise.muscleGroup} • ${exercise.equipment}'),
-                  onTap: () { Navigator.pop(sheetContext); _addWorkout(initialExercise: exercise.name); },
-                );
-              })),
+              SizedBox(height: 42, child: ListView(scrollDirection: Axis.horizontal, children: [
+                for (final category in categories)
+                  Padding(padding: const EdgeInsets.only(right: 7), child: ChoiceChip(label: Text(category), selected: selectedCategory == category, onSelected: (_) => refresh(() => selectedCategory = category))),
+              ])),
+              const SizedBox(height: 8),
+              Expanded(child: results.isEmpty
+                ? const Center(child: Text('Bu aramayla eşleşen içerik bulunamadı.'))
+                : ListView.separated(
+                    itemCount: results.length,
+                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      final item = results[index];
+                      final icon = switch (item.category) {
+                        'Egzersiz' => Icons.fitness_center_rounded,
+                        'Yemek fikri' => Icons.restaurant_menu_rounded,
+                        'Beslenme' => Icons.spa_rounded,
+                        'Toparlanma' => Icons.self_improvement_rounded,
+                        _ => Icons.pets_rounded,
+                      };
+                      return ListTile(
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+                        leading: CircleAvatar(backgroundColor: const Color(0xFFEAF2EB), child: Icon(icon, color: const Color(0xFF557B62))),
+                        title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                        subtitle: Padding(padding: const EdgeInsets.only(top: 4), child: Text(item.description, maxLines: 2, overflow: TextOverflow.ellipsis)),
+                        onTap: () => showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
+                          title: Text(item.title),
+                          content: SingleChildScrollView(child: Text(item.description)),
+                          actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Kapat'))],
+                        )),
+                      );
+                    },
+                  )),
             ],
           )),
         ));
