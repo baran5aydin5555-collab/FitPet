@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
@@ -347,15 +348,84 @@ class _FitPetHomeState extends State<FitPetHome> {
       body: SafeArea(
         child: _tab == 0 ? _dashboard(context) : _section(context, _tab),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab > 3 ? 0 : _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.grid_view_rounded), label: 'Bugün'),
-          NavigationDestination(icon: Icon(Icons.pets_rounded), label: 'Pet'),
-          NavigationDestination(icon: Icon(Icons.fitness_center_rounded), label: 'Fitness'),
-          NavigationDestination(icon: Icon(Icons.restaurant_rounded), label: 'Beslenme'),
-        ],
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: Container(
+                height: 76,
+                decoration: BoxDecoration(
+                  color: dark ? const Color(0xE6222D26) : const Color(0xEFFFFFFF),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                    color: dark ? Colors.white.withValues(alpha: .10) : const Color(0xFFDCE8DF).withValues(alpha: .9),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: dark ? .22 : .08),
+                      blurRadius: 24,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: Row(children: [
+                  _glassNavItem(0, Icons.grid_view_rounded, 'Bugün', dark),
+                  _glassNavItem(1, Icons.pets_rounded, 'Companion', dark),
+                  _glassNavItem(2, Icons.fitness_center_rounded, 'Fitness', dark),
+                  _glassNavItem(3, Icons.restaurant_rounded, 'Beslenme', dark),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _glassNavItem(int index, IconData icon, String label, bool dark) {
+    final selected = (_tab > 3 ? 0 : _tab) == index;
+    const accent = Color(0xFF648D78);
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: () => setState(() => _tab = index),
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 230),
+              curve: Curves.easeOutCubic,
+              padding: EdgeInsets.symmetric(horizontal: selected ? 13 : 10, vertical: 10),
+              decoration: BoxDecoration(
+                color: selected ? accent.withValues(alpha: dark ? .28 : .13) : Colors.transparent,
+                borderRadius: BorderRadius.circular(19),
+              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                AnimatedScale(
+                  scale: selected ? 1.08 : 1,
+                  duration: const Duration(milliseconds: 220),
+                  child: Icon(icon, size: 22, color: selected ? accent : (dark ? const Color(0xFFB7C4BB) : const Color(0xFF829188))),
+                ),
+                const SizedBox(height: 4),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 180),
+                  style: TextStyle(
+                    fontSize: selected ? 10.5 : 10,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    color: selected ? accent : (dark ? const Color(0xFFB7C4BB) : const Color(0xFF829188)),
+                  ),
+                  child: Text(label, maxLines: 1, overflow: TextOverflow.fade, softWrap: false),
+                ),
+              ]),
+            ),
+          ),
+        ),
       ),
     );
   }
