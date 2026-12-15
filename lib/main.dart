@@ -14,7 +14,7 @@ class FitPetApp extends StatefulWidget {
 }
 
 class _FitPetAppState extends State<FitPetApp> {
-  ThemeMode _mode = ThemeMode.dark;
+  ThemeMode _mode = ThemeMode.light;
   SharedPreferences? _prefs;
   bool _loading = true;
 
@@ -50,7 +50,7 @@ class _FitPetAppState extends State<FitPetApp> {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF9AA88B);
+    const seed = Color(0xFFEF6258);
     return MaterialApp(
       title: 'FitPet',
       debugShowCheckedModeBanner: false,
@@ -58,16 +58,19 @@ class _FitPetAppState extends State<FitPetApp> {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.light),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF3F2EC),
+        scaffoldBackgroundColor: const Color(0xFFFFF8F5),
+        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFFFF8F5), surfaceTintColor: Colors.transparent, elevation: 0),
+        cardTheme: const CardThemeData(color: Colors.white, elevation: 0, margin: EdgeInsets.zero),
       ),
       darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: seed,
           brightness: Brightness.dark,
-          surface: const Color(0xFF1B1E19),
+          surface: const Color(0xFF211D1C),
         ),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFF121410),
+        scaffoldBackgroundColor: const Color(0xFF171414),
+        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFF171414), surfaceTintColor: Colors.transparent, elevation: 0),
         cardTheme: const CardThemeData(
           color: Color(0xFF1B1927),
           elevation: 0,
@@ -355,178 +358,83 @@ class _FitPetHomeState extends State<FitPetHome> {
   ];
 
   Widget _dashboard(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-      children: [
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(_todayLabel(), style: TextStyle(
-              color: Theme.of(context).colorScheme.primary,
-              fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2,
-            )),
-            const SizedBox(height: 5),
-            Text('Merhaba, $_userName!', style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w800, height: 1.12, letterSpacing: -.8,
-            )),
-          ]),
-          const CircleAvatar(radius: 22, child: Icon(Icons.person_rounded)),
-        ]),
-        const SizedBox(height: 20),
-        _petCard(context),
-        const SizedBox(height: 18),
-        Row(children: [
-          Expanded(child: _metric(context, 'Antrenman', '$_weeklyWorkoutCount', 'Son 7 gün', Icons.fitness_center_rounded)),
-          const SizedBox(width: 12),
-          Expanded(child: _metric(context, 'Toplam XP', '$_xp', 'Seviye $_level', Icons.bolt_rounded)),
-        ]),
-        const SizedBox(height: 18),
-        _sectionHeader(context, 'Günlük hedefler', 'Hepsini gör'),
-        const SizedBox(height: 10),
-        Card(child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(children: [
-            _goalRow(context, Icons.water_drop_rounded, 'Su tüketimi', '$_water / 8 bardak',
-              _water / 8, const Color(0xFF63B8F5),
-              trailing: IconButton(
-                onPressed: () => _setWater(_water + 1),
-                icon: const Icon(Icons.add_circle_rounded, color: Color(0xFF63B8F5)),
-              ),
-            ),
-            const Divider(height: 24),
-            _goalRow(context, Icons.restaurant_rounded, 'Beslenme', '${_todayMeals.length} öğün • ${_todayCalories} kcal',
-              (_todayCalories / 2000).clamp(0.0, 1.0), const Color(0xFFFFB45E),
-              trailing: IconButton(
-                onPressed: () => setState(() => _tab = 3),
-                icon: const Icon(Icons.add_circle_rounded, color: Color(0xFFFFB45E)),
-              )),
-            const Divider(height: 24),
-            _goalRow(context, Icons.bedtime_rounded, 'Uyku', _sleepHours == 0 ? 'Henüz kaydedilmedi' : '${_sleepHours.toStringAsFixed(1)} / 8 saat',
-              (_sleepHours / 8).clamp(0.0, 1.0), const Color(0xFF9AA88B),
-              trailing: IconButton(onPressed: _logSleep, icon: const Icon(Icons.add_circle_rounded, color: Color(0xFF9AA88B)))),
-          ]),
-        )),
-        const SizedBox(height: 18),
-        _sectionHeader(context, 'Bu haftaki hareketin', 'Detaylar'),
-        const SizedBox(height: 10),
-        Card(child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Aktif günler', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              for (final day in _weeklyActivity)
-                Column(children: [
-                  Container(
-                    width: 32, height: 54,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    alignment: Alignment.bottomCenter,
-                    child: Container(
-                      height: day['count'] == 0 ? 5 : (8 + (day['count'] as int).clamp(1, 3) * 12).toDouble(),
-                      width: 32,
-                      decoration: BoxDecoration(
-                        color: day['count'] == 0 ? Theme.of(context).colorScheme.outlineVariant : Theme.of(context).colorScheme.primary,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 7),
-                  Text(day['label'] as String, style: Theme.of(context).textTheme.labelSmall),
-                  Text('${day['count']}', style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold,
-                  )),
-                ]),
-            ]),
-          ]),
-        )),
-        const SizedBox(height: 18),
-        _sectionHeader(context, 'Bugünün görevi', 'Görevler'),
-        const SizedBox(height: 10),
-        Card(child: ListTile(
-          leading: const CircleAvatar(backgroundColor: Color(0xFF33294F), child: Icon(Icons.directions_walk_rounded, color: Color(0xFFB49AFF))),
-          title: Text(_dailyQuestDone ? 'Görev tamamlandı!' : 'İlk adımı at', style: const TextStyle(fontWeight: FontWeight.bold)),
-          subtitle: Text(_dailyQuestDone ? 'Harika iş! Bugünkü +50 XP ödülünü aldın.' : 'Bugün 20 dakika hareket et ve 50 XP kazan.'),
-          trailing: Icon(_dailyQuestDone ? Icons.check_circle_rounded : Icons.chevron_right_rounded, color: _dailyQuestDone ? Colors.green : null),
-          onTap: _dailyQuestDone ? null : _completeDailyQuest,
-        )),
-      ],
-    );
-  }
-
-  Widget _petCard(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        color: const Color(0xFF24291F),
-        border: Border.all(color: const Color(0xFF879477).withValues(alpha: .24)),
-      ),
-      child: Column(children: [
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          const Text('COMPANION STÜDYOSU', style: TextStyle(color: Color(0xFFB8C3A9), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: .09), borderRadius: BorderRadius.circular(20)),
-            child: const Text('● Mutlu', style: TextStyle(color: Color(0xFF9DE6B1), fontSize: 11)),
-          ),
-        ]),
-        const SizedBox(height: 6),
-        SizedBox(
-          height: 142,
-          child: Stack(alignment: Alignment.center, children: [
-            Container(
-              width: 142, height: 142,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(colors: [const Color(0xFF9AA88B).withValues(alpha: .22), Colors.transparent]),
-              ),
-            ),
-            Text(_pet, style: const TextStyle(fontSize: 92)),
-            Positioned(bottom: 4, child: Container(
-              width: 100, height: 13,
-              decoration: BoxDecoration(color: Colors.black.withValues(alpha: .22), borderRadius: BorderRadius.circular(100)),
-            )),
-          ]),
-        ),
-        Text(_petName, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white)),
-        const SizedBox(height: 3),
-        const Text('Senin gelişimin, onun macerası.', style: TextStyle(color: Color(0xFFC4BED2), fontSize: 12)),
-        const SizedBox(height: 14),
-        Row(children: [
-          const Icon(Icons.favorite_rounded, color: Color(0xFFFF8FAE), size: 16),
-          const SizedBox(width: 6),
-          Text('Bağ $_bond / 100', style: const TextStyle(color: Colors.white, fontSize: 11)),
-          const Spacer(),
-          Text('$_xp XP', style: const TextStyle(color: Colors.white, fontSize: 11)),
-        ]),
-        const SizedBox(height: 7),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: LinearProgressIndicator(value: _levelProgress, minHeight: 6, backgroundColor: Colors.white12,
-            valueColor: const AlwaysStoppedAnimation(Color(0xFF9AA88B))),
-        ),
-        const SizedBox(height: 14),
-        Row(children: [
-          Expanded(child: OutlinedButton.icon(
-            onPressed: _petInteraction,
-            icon: const Icon(Icons.favorite_border_rounded, size: 17),
-            label: const Text('Sev'),
-            style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white24)),
-          )),
-          const SizedBox(width: 10),
-          Expanded(child: FilledButton.icon(
-            onPressed: () => setState(() => _tab = 1),
-            icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
-            label: const Text('Sohbet et'),
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFF68785C), foregroundColor: Colors.white),
-          )),
-        ]),
+    final theme = Theme.of(context);
+    return ListView(padding: const EdgeInsets.fromLTRB(18, 10, 18, 28), children: [
+      Row(children: [
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(_todayLabel(), style: const TextStyle(color: Color(0xFFEA6258), fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+          const SizedBox(height: 4),
+          Text('Merhaba, $_userName 👋', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -.7)),
+        ])),
+        Container(width: 42, height: 42, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15), border: Border.all(color: const Color(0xFFF1E5E0))),
+          child: IconButton(padding: EdgeInsets.zero, onPressed: () => setState(() => _tab = 5), icon: const Icon(Icons.notifications_none_rounded, color: Color(0xFF39302D)))),
       ]),
-    );
+      const SizedBox(height: 18),
+      _petCard(context),
+      const SizedBox(height: 14),
+      Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFF1E6E1))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [const Icon(Icons.local_fire_department_rounded, color: Color(0xFFEF6258), size: 23), const SizedBox(width: 7), const Expanded(child: Text('Hareket serin', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16))), Text('$_weeklyWorkoutCount / 3 gün', style: const TextStyle(color: Color(0xFFEA6258), fontWeight: FontWeight.w800, fontSize: 12))]),
+          const SizedBox(height: 12),
+          Row(children: [for (final day in _weeklyActivity) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 3), child: Column(children: [
+            Container(height: 38, decoration: BoxDecoration(color: (day['count'] as int) > 0 ? const Color(0xFFEF6258) : const Color(0xFFF5EFEC), borderRadius: BorderRadius.circular(11)),
+              child: Center(child: Icon((day['count'] as int) > 0 ? Icons.check_rounded : Icons.circle_outlined, color: (day['count'] as int) > 0 ? Colors.white : const Color(0xFFD7C9C3), size: 17))),
+            const SizedBox(height: 6), Text(day['label'] as String, style: const TextStyle(fontSize: 10, color: Color(0xFF8E817B), fontWeight: FontWeight.w700)),
+          ]))))]),
+        ])),
+      const SizedBox(height: 20),
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('Bugünkü hedeflerin', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -.4)), TextButton(onPressed: () => setState(() => _tab = 4), child: const Text('Tümünü gör'))]),
+      const SizedBox(height: 8),
+      Row(children: [
+        Expanded(child: _miniGoal(context, Icons.water_drop_rounded, 'Su', '$_water/8', _water / 8, const Color(0xFF58A9E8), () => _setWater(_water + 1))),
+        const SizedBox(width: 9),
+        Expanded(child: _miniGoal(context, Icons.restaurant_rounded, 'Kalori', '$_todayCalories', (_todayCalories / 2000).clamp(0.0, 1.0), const Color(0xFFF0A34E), () => setState(() => _tab = 3))),
+        const SizedBox(width: 9),
+        Expanded(child: _miniGoal(context, Icons.bedtime_rounded, 'Uyku', _sleepHours == 0 ? '—' : _sleepHours.toStringAsFixed(1) + 's', (_sleepHours / 8).clamp(0.0, 1.0), const Color(0xFF9A82D9), _logSleep)),
+      ]),
+      const SizedBox(height: 20),
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('Bugünün görevi', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -.4)), TextButton(onPressed: () => setState(() => _tab = 4), child: const Text('Görevler'))]),
+      Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: const Color(0xFFFFE9E4), borderRadius: BorderRadius.circular(20)),
+        child: Row(children: [
+          Container(width: 46, height: 46, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.directions_walk_rounded, color: Color(0xFFEA6258), size: 25)),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(_dailyQuestDone ? 'Görev tamamlandı!' : '20 dakika hareket et', style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF4C3430))), const SizedBox(height: 3), Text(_dailyQuestDone ? '+50 XP ödülünü aldın' : 'Tamamla ve +50 XP kazan', style: const TextStyle(fontSize: 12, color: Color(0xFF92736D)))])),
+          IconButton(onPressed: _dailyQuestDone ? null : _completeDailyQuest, icon: Icon(_dailyQuestDone ? Icons.check_circle_rounded : Icons.arrow_forward_rounded, color: const Color(0xFFEA6258))),
+        ])),
+      const SizedBox(height: 20),
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('Gelişim özeti', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -.4)), TextButton(onPressed: () => setState(() => _tab = 5), child: const Text('İstatistikler'))]),
+      Row(children: [Expanded(child: _metric(context, 'Antrenman', '$_weeklyWorkoutCount', 'Son 7 gün', Icons.fitness_center_rounded)), const SizedBox(width: 10), Expanded(child: _metric(context, 'Deneyim puanı', '$_xp', 'Seviye $_level', Icons.bolt_rounded))]),
+    ]);
   }
 
+  Widget _miniGoal(BuildContext context, IconData icon, String title, String value, double progress, Color color, VoidCallback onTap) {
+    return InkWell(borderRadius: BorderRadius.circular(18), onTap: onTap, child: Container(padding: const EdgeInsets.fromLTRB(11, 13, 11, 12),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFF1E6E1))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: color, size: 21), const SizedBox(height: 10),
+        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+        Text(title, style: const TextStyle(fontSize: 11, color: Color(0xFF8E817B), fontWeight: FontWeight.w700)), const SizedBox(height: 9),
+        ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: progress.clamp(0, 1), minHeight: 5, backgroundColor: const Color(0xFFF3ECE8), valueColor: AlwaysStoppedAnimation(color))),
+      ])));
+  }
+  Widget _petCard(BuildContext context) {
+    return Container(padding: const EdgeInsets.fromLTRB(18, 16, 18, 17),
+      decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFEF6258), Color(0xFFE94D57)]),
+        borderRadius: BorderRadius.circular(25), boxShadow: [BoxShadow(color: const Color(0xFFEF6258).withValues(alpha: .18), blurRadius: 20, offset: const Offset(0, 9))]),
+      child: Column(children: [
+        Row(children: [const Expanded(child: Text('FITPET COMPANION', style: TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.4))),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .18), borderRadius: BorderRadius.circular(20)), child: const Text('● Enerjik', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)))]),
+        SizedBox(height: 132, child: Stack(alignment: Alignment.center, children: [Container(width: 124, height: 124, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .13))), Text(_pet, style: const TextStyle(fontSize: 88)),
+          Positioned(bottom: 2, child: Container(width: 78, height: 10, decoration: BoxDecoration(color: const Color(0xFF9E3440).withValues(alpha: .25), borderRadius: BorderRadius.circular(20))))])),
+        Text('$_petName ile bugün de hazır mısın?', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: -.3)),
+        const SizedBox(height: 5), const Text('Her hareketiniz birlikte büyüyen bir macera.', style: TextStyle(color: Color(0xFFEED9D6), fontSize: 11)),
+        const SizedBox(height: 14), Row(children: [const Icon(Icons.favorite_rounded, color: Color(0xFFFFD8D5), size: 16), const SizedBox(width: 5), Text('Bağ $_bond/100', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)), const Spacer(), Text('Seviye $_level • $_xp XP', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700))]),
+        const SizedBox(height: 7), ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: _levelProgress, minHeight: 6, backgroundColor: Colors.white24, valueColor: const AlwaysStoppedAnimation(Colors.white))),
+        const SizedBox(height: 13), Row(children: [
+          Expanded(child: OutlinedButton.icon(onPressed: _petInteraction, icon: const Icon(Icons.favorite_border_rounded, size: 17), label: const Text('Sev'), style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13))))),
+          const SizedBox(width: 9), Expanded(child: FilledButton.icon(onPressed: () => setState(() => _tab = 1), icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17), label: const Text('Companion'), style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFFDF514E), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)))))
+        ])
+      ]));
+  }
   Widget _metric(BuildContext context, String title, String value, String subtitle, IconData icon) {
     return Card(child: Padding(
       padding: const EdgeInsets.all(15),
