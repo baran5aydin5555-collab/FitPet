@@ -116,7 +116,7 @@ List<WorkoutProgram> generateWorkoutPrograms({
 }) {
   final orderedWeekdays = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
   final selectedDays = trainingDays == null || trainingDays.isEmpty
-      ? orderedWeekdays.where((_,) => false).toList()
+      ? <String>[]
       : orderedWeekdays.where((day) => trainingDays.contains(day)).toList();
   if (selectedDays.isEmpty) {
     final fallbackCount = daysPerWeek.clamp(1, 7);
