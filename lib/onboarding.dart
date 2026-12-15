@@ -10,7 +10,8 @@ class OnboardingFlow extends StatefulWidget {
 
 class _OnboardingFlowState extends State<OnboardingFlow> {
   int step = 0;
-  String pet = '🐺';
+  String pet = '';
+  bool petLocked = false;
   String goal = 'Kas geliştirme';
   bool saving = false;
   final userName = TextEditingController();
@@ -26,6 +27,10 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   }
 
   void next() {
+    if (step == 1 && pet.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Önce Companion dostunu seç.')));
+      return;
+    }
     if (step == 2 && (userName.text.trim().isEmpty || petName.text.trim().isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('İsim alanlarını doldurabilir misin?')));
       return;
@@ -64,7 +69,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                 : Text(step == 3 ? 'FitPet’i oluştur' : 'Devam et'),
           ),
           const SizedBox(height: 10),
-          Text('İstediğin zaman ayarlarını değiştirebilirsin.', textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
+          Text(step == 1 && petLocked ? 'Dostun seçildi. Bu seçim kalıcı olacak.' : 'Companion dostunu seçtikten sonra değiştiremezsin.', textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
         ]),
       )),
     );
@@ -93,10 +98,10 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         Expanded(child: GridView.count(crossAxisCount: 3, mainAxisSpacing: 12, crossAxisSpacing: 12,
           children: [for (final animal in animals) InkWell(
             borderRadius: BorderRadius.circular(18),
-            onTap: () => setState(() => pet = animal),
+            onTap: petLocked ? null : () => setState(() { pet = animal; petLocked = true; }),
             child: Container(
               decoration: BoxDecoration(
-                color: pet == animal ? theme.colorScheme.primary.withValues(alpha: .2) : theme.colorScheme.surfaceContainerHighest,
+                color: pet == animal ? theme.colorScheme.primary.withValues(alpha: .2) : theme.colorScheme.surfaceContainerHighest.withValues(alpha: petLocked ? .55 : 1),
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: pet == animal ? theme.colorScheme.primary : Colors.transparent, width: 2)),
               child: Center(child: Text(animal, style: const TextStyle(fontSize: 48))),
