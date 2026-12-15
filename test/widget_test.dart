@@ -1,11 +1,34 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fitpet/main.dart';
 
 void main() {
-  testWidgets('FitPet dashboard starts and shows its brand', (tester) async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('new user can complete onboarding and reach dashboard', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const FitPetApp());
-    expect(find.text('FitPet'), findsOneWidget);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gelişimin bir maceraya dönüşsün.'), findsOneWidget);
+    await tester.tap(find.text('Devam et'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Companion dostunu seç'), findsOneWidget);
+    await tester.tap(find.text('🦊'));
+    await tester.tap(find.text('Devam et'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(0), 'Deniz');
+    await tester.enterText(find.byType(TextField).at(1), 'Misket');
+    await tester.tap(find.text('Devam et'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('FitPet’i oluştur'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Günlük hedefler'), findsOneWidget);
-    expect(find.text('Companion STÜDYOSU'), findsNothing);
+    expect(find.text('Merhaba, Deniz!'), findsOneWidget);
+    expect(find.text('Misket'), findsOneWidget);
   });
 }
