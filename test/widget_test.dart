@@ -25,7 +25,13 @@ void main() {
     await tester.tap(find.text('Devam et'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('FitPet’i oluştur'));
+    final createButton = find.text('FitPet’i oluştur');
+    await tester.ensureVisible(createButton);
+    await tester.tap(createButton);
+    // Saving onboarding writes several preferences asynchronously before the
+    // root widget switches to the dashboard. Allow that future to complete.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
 
     // The dashboard is a lazy ListView, so verify its visible header first.
