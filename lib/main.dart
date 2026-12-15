@@ -651,6 +651,100 @@ class _FitPetHomeState extends State<FitPetHome> {
     ]);
   }
 
+  Widget _forestHabitat(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Container(
+        height: 286,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: const [BoxShadow(color: Color(0x223B593D), blurRadius: 22, offset: Offset(0, 10))],
+        ),
+        child: Stack(fit: StackFit.expand, children: [
+          const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+            begin: Alignment.topCenter, end: Alignment.bottomCenter,
+            colors: [Color(0xFFB8D9C0), Color(0xFFE4E9B8), Color(0xFF8FAF78)],
+            stops: [0, .58, 1],
+          ))),
+          Positioned(top: 25, right: 34, child: Container(width: 54, height: 54,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFFFF1BD).withValues(alpha: .88),
+              boxShadow: [BoxShadow(color: const Color(0xFFFFE9A3).withValues(alpha: .6), blurRadius: 30, spreadRadius: 8)]))),
+          Positioned(top: 20, left: 16, child: _forestTree(76, const Color(0xFF527D58))),
+          Positioned(top: 42, right: 4, child: _forestTree(100, const Color(0xFF426C4C))),
+          Positioned(top: 94, left: -12, child: _forestTree(92, const Color(0xFF6F9560))),
+          Positioned(top: 104, right: 42, child: _forestTree(68, const Color(0xFF789A61))),
+          Positioned(left: -35, right: -35, bottom: -82, child: Container(height: 190,
+            decoration: const BoxDecoration(color: Color(0xFF668D59), borderRadius: BorderRadius.all(Radius.elliptical(260, 130))))),
+          Positioned(left: 60, right: 36, bottom: -105, child: Container(height: 170,
+            decoration: const BoxDecoration(color: Color(0xFF89A96A), borderRadius: BorderRadius.all(Radius.elliptical(250, 120))))),
+          Positioned(left: 0, right: 0, bottom: 0, child: Container(height: 48,
+            decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+              colors: [const Color(0xFF799C61).withValues(alpha: 0), const Color(0xFF557C4B)])))),
+          Positioned(left: 22, bottom: 27, child: _forestFlower(const Color(0xFFFFE4A6))),
+          Positioned(right: 25, bottom: 37, child: _forestFlower(const Color(0xFFFFF0D1))),
+          Positioned(left: 72, bottom: 17, child: _forestFlower(const Color(0xFFF3B5A4))),
+          Positioned(top: 8, left: 0, right: 0, child: Center(child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: .72), borderRadius: BorderRadius.circular(30)),
+            child: const Text('ORMAN YUVASI', style: TextStyle(color: Color(0xFF466447), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.1))))),
+          Positioned(left: 0, right: 0, bottom: 38, child: Column(children: [
+            _AnimatedPetAvatar(pet: _pet),
+            const SizedBox(height: 2),
+            Text(_petName, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900,
+              shadows: [Shadow(color: Color(0x88405C3C), blurRadius: 8, offset: Offset(0, 2))])),
+            const Text('Yuvanda huzurlusun', style: TextStyle(color: Color(0xFFF4F6DF), fontSize: 11, fontWeight: FontWeight.w700,
+              shadows: [Shadow(color: Color(0x88405C3C), blurRadius: 6)])),
+          ])),
+          const Positioned(left: 14, bottom: 13, child: Icon(Icons.grass_rounded, size: 32, color: Color(0xCC416B43))),
+          const Positioned(right: 14, bottom: 12, child: Icon(Icons.local_florist_rounded, size: 29, color: Color(0xFFFFE3A4))),
+        ]),
+      ),
+      const SizedBox(height: 12),
+      Row(children: [
+        Expanded(child: _habitatAction(icon: Icons.favorite_rounded, label: 'Sev ve ilgilen', onTap: _petInteraction)),
+        const SizedBox(width: 10),
+        Expanded(child: _habitatAction(icon: Icons.explore_rounded, label: 'Ormanı keşfet',
+          onTap: () => _showMessage(context, 'Yeni orman bölgeleri ve keşifler sıradaki geliştirmelerimiz arasında!'))),
+      ]),
+      const SizedBox(height: 12),
+      Container(padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: const Color(0xFFEAF1E3), borderRadius: BorderRadius.circular(18)),
+        child: Row(children: [
+          const Icon(Icons.eco_rounded, color: Color(0xFF557B4D), size: 22),
+          const SizedBox(width: 10),
+          const Expanded(child: Text('Bu yuva seninle birlikte büyüyecek. Alışkanlıklarınla yeni orman alanları açılacak.',
+            style: TextStyle(color: Color(0xFF486344), fontSize: 12, height: 1.35, fontWeight: FontWeight.w600))),
+          Text('$_bond/100', style: const TextStyle(color: Color(0xFF486344), fontWeight: FontWeight.w900)),
+        ]),
+      ),
+    ]);
+  }
+
+  Widget _forestTree(double size, Color color) {
+    return SizedBox(width: size, height: size * 1.25, child: Stack(alignment: Alignment.topCenter, children: [
+      Positioned(bottom: 0, child: Container(width: size * .13, height: size * .55,
+        decoration: BoxDecoration(color: const Color(0xFF795B42), borderRadius: BorderRadius.circular(8)))),
+      Container(width: size, height: size, decoration: BoxDecoration(color: color, shape: BoxShape.circle,
+        boxShadow: [BoxShadow(color: color.withValues(alpha: .2), blurRadius: 8, offset: const Offset(2, 5))])),
+      Positioned(top: size * .18, left: size * .18, child: Container(width: size * .25, height: size * .18,
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(20)))),
+    ]));
+  }
+
+  Widget _forestFlower(Color color) => Icon(Icons.local_florist_rounded, size: 17, color: color);
+
+  Widget _habitatAction({required IconData icon, required String label, required VoidCallback onTap}) {
+    return Material(color: const Color(0xFFF0F4EA), borderRadius: BorderRadius.circular(15),
+      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(15),
+        child: Padding(padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 9),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(icon, size: 17, color: const Color(0xFF56764E)),
+            const SizedBox(width: 7),
+            Flexible(child: Text(label, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Color(0xFF486344), fontWeight: FontWeight.w800, fontSize: 12))),
+          ]))));
+  }
+
   Widget _section(BuildContext context, int index) {
     final title = index < _pages.length ? _pages[index] : 'FitPet';
     final details = <int, String>{
@@ -666,6 +760,8 @@ class _FitPetHomeState extends State<FitPetHome> {
       Text(details[index] ?? 'FitPet hesabın ve kişisel ayarların.'),
       const SizedBox(height: 22),
       if (index == 1) ...[
+        _forestHabitat(context),
+        const SizedBox(height: 18),
         Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(children: [
           Text(_pet, style: const TextStyle(fontSize: 88)),
           Text(_petName, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
