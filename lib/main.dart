@@ -8,7 +8,8 @@ import 'fitness_catalog.dart';
 void main() => runApp(const FitPetApp());
 
 class FitPetApp extends StatefulWidget {
-  const FitPetApp({super.key});
+  const FitPetApp({super.key, this.enable3d = true});
+  final bool enable3d;
 
   @override
   State<FitPetApp> createState() => _FitPetAppState();
@@ -81,14 +82,15 @@ class _FitPetAppState extends State<FitPetApp> {
       home: _loading
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
           : (_prefs?.getBool('onboardingComplete') == true
-              ? FitPetHome(prefs: _prefs!, onThemeChanged: _changeTheme, themeMode: _mode)
+              ? FitPetHome(prefs: _prefs!, onThemeChanged: _changeTheme, themeMode: _mode, enable3d: widget.enable3d)
               : OnboardingFlow(onComplete: _finishOnboarding)),
     );
   }
 }
 
 class FitPetHome extends StatefulWidget {
-  const FitPetHome({super.key, required this.prefs, required this.onThemeChanged, required this.themeMode});
+  const FitPetHome({super.key, required this.prefs, required this.onThemeChanged, required this.themeMode, this.enable3d = true});
+  final bool enable3d;
   final SharedPreferences prefs;
   final ValueChanged<ThemeMode> onThemeChanged;
   final ThemeMode themeMode;
@@ -566,7 +568,7 @@ class _FitPetHomeState extends State<FitPetHome> {
                   left: 48, top: 42,
                   child: Icon(Icons.auto_awesome_rounded, color: Colors.white.withValues(alpha: .7), size: 13),
                 ),
-                _AnimatedPetAvatar(pet: _pet),
+                _AnimatedPetAvatar(pet: _pet, enable3d: widget.enable3d),
                 Positioned(
                   bottom: 4,
                   child: Container(
@@ -1473,9 +1475,10 @@ class _FitPetHomeState extends State<FitPetHome> {
 
 
 class _AnimatedPetAvatar extends StatelessWidget {
-  const _AnimatedPetAvatar({required this.pet});
+  const _AnimatedPetAvatar({required this.pet, this.enable3d = true});
 
   final String pet;
+  final bool enable3d;
 
   // CC0 low-poly wolf GLB. The model is a genuine 3D mesh, not an emoji or a rendered image.
   static const Map<String, String> _models = {
@@ -1493,6 +1496,9 @@ class _AnimatedPetAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!enable3d) {
+      return SizedBox(width: 220, height: 220, child: Center(child: Text(pet, style: const TextStyle(fontSize: 110))));
+    }
     return SizedBox(
       width: 220,
       height: 220,
