@@ -1346,56 +1346,132 @@ class _FitPetHomeState extends State<FitPetHome> {
     final orderedPrograms = [recommended, ...programs.where((program) => program.id != recommended.id)];
     final selected = await showDialog<WorkoutProgram>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Pet koçunun en iyi program önerisi'),
-        content: SizedBox(
-          width: double.maxFinite,
-          height: MediaQuery.of(context).size.height * .62,
-          child: ListView.separated(
-            itemCount: orderedPrograms.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final program = orderedPrograms[index];
-              final isRecommended = program.id == recommended.id;
-              final workoutCount = program.sessions.where((session) => !session.isRecovery).length;
-              final recoveryCount = program.sessions.length - workoutCount;
-              return Card(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: () => Navigator.pop(dialogContext, program),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [
-                        CircleAvatar(child: Text('${index + 1}')),
-                        const SizedBox(width: 10),
-                        Expanded(child: Text(program.name, style: const TextStyle(fontWeight: FontWeight.w800))),
-                        if (isRecommended) const Chip(label: Text('Pet koçunun seçimi')),
-                        const Icon(Icons.chevron_right_rounded),
-                      ]),
-                      const SizedBox(height: 8),
-                      Text(program.description, style: Theme.of(context).textTheme.bodySmall),
-                      if (isRecommended) const Padding(
-                        padding: EdgeInsets.only(top: 6),
-                        child: Text('Hedefin, seviyen ve seçtiğin gün dağılımına göre en uygun seçenek.', style: TextStyle(fontWeight: FontWeight.w600)),
-                      ),
-                      const SizedBox(height: 8),
-                      Text('Günlerin: ${program.sessions.map((session) => session.day).join(' • ')}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 8),
-                      Wrap(spacing: 6, runSpacing: 6, children: [
-                        Chip(label: Text('${program.daysPerWeek} seçili gün')),
-                        Chip(label: Text('$workoutCount antrenman')),
-                        if (recoveryCount > 0) Chip(label: Text('$recoveryCount toparlanma')),
-                        Chip(label: Text('${program.durationMinutes} dk')),
-                      ]),
-                    ]),
+      builder: (dialogContext) => Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        clipBehavior: Clip.antiAlias,
+        child: SizedBox(
+          width: 520,
+          height: MediaQuery.of(context).size.height * .82,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFF244C39), Color(0xFF648D78)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
                 ),
-              );
-            },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Container(
+                        width: 44, height: 44,
+                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(15)),
+                        child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 25),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        onPressed: () => Navigator.pop(dialogContext),
+                        icon: const Icon(Icons.close_rounded, color: Colors.white),
+                      ),
+                    ]),
+                    const SizedBox(height: 12),
+                    const Text('Sana uygun programlar', style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 5),
+                    Text('$_goal • ${orderedDays.length} gün • $experience',
+                      style: TextStyle(color: Colors.white.withValues(alpha: .82), fontSize: 13)),
+                    const SizedBox(height: 12),
+                    Text('Pet koçun seçimlerini hazırladı. Sana en uygun olanı seç, başlayalım.',
+                      style: TextStyle(color: Colors.white.withValues(alpha: .92), height: 1.35)),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
+                child: Row(children: [
+                  const Expanded(child: Text('ÖNERİLEN PROGRAM', style: TextStyle(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w900, color: Color(0xFF648D78)))),
+                  Text('${orderedPrograms.length} seçenek', style: Theme.of(context).textTheme.bodySmall),
+                ]),
+              ),
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+                  itemCount: orderedPrograms.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemBuilder: (context, index) {
+                    final program = orderedPrograms[index];
+                    final isRecommended = program.id == recommended.id;
+                    final workoutCount = program.sessions.where((session) => !session.isRecovery).length;
+                    final recoveryCount = program.sessions.length - workoutCount;
+                    return Material(
+                      color: isRecommended ? const Color(0xFFEAF2EC) : Theme.of(context).colorScheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(20),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () => Navigator.pop(dialogContext, program),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Container(
+                                width: 38, height: 38,
+                                decoration: BoxDecoration(
+                                  color: isRecommended ? const Color(0xFF648D78) : Theme.of(context).colorScheme.surface,
+                                  borderRadius: BorderRadius.circular(13),
+                                ),
+                                child: Icon(isRecommended ? Icons.stars_rounded : Icons.fitness_center_rounded,
+                                  color: isRecommended ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant, size: 20),
+                              ),
+                              const SizedBox(width: 11),
+                              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(program.name, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+                                if (isRecommended) const Padding(
+                                  padding: EdgeInsets.only(top: 4),
+                                  child: Text('PET KOÇUNUN TERCİHİ', style: TextStyle(color: Color(0xFF4D765D), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .7)),
+                                ),
+                              ])),
+                              const Icon(Icons.arrow_forward_rounded, size: 19, color: Color(0xFF648D78)),
+                            ]),
+                            const SizedBox(height: 10),
+                            Text(program.description, style: Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.35)),
+                            const SizedBox(height: 12),
+                            Wrap(spacing: 7, runSpacing: 7, children: [
+                              _programMeta(Icons.calendar_today_rounded, '${program.daysPerWeek} gün'),
+                              _programMeta(Icons.bolt_rounded, '$workoutCount antrenman'),
+                              if (recoveryCount > 0) _programMeta(Icons.self_improvement_rounded, '$recoveryCount dinlenme'),
+                              _programMeta(Icons.schedule_rounded, '${program.durationMinutes} dk'),
+                            ]),
+                            if (isRecommended) ...[
+                              const SizedBox(height: 12),
+                              const Text('Bu program hedefin, seviyen ve uygun olduğun günlere göre öne çıkarıldı.',
+                                style: TextStyle(color: Color(0xFF45664F), fontSize: 12, fontWeight: FontWeight.w600)),
+                            ],
+                          ]),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(dialogContext),
+                    child: const Text('Şimdilik geç'),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Daha sonra'))],
       ),
     );
     if (selected == null || !mounted) return;
@@ -1552,6 +1628,21 @@ class _FitPetHomeState extends State<FitPetHome> {
     await widget.prefs.setString('workouts', jsonEncode(_workouts));
     await _addXp(20);
     if (mounted) _showMessage(context, 'Antrenman kaydedildi • +20 XP');
+  }
+
+  Widget _programMeta(IconData icon, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: .72),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 14, color: const Color(0xFF648D78)),
+        const SizedBox(width: 5),
+        Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+      ]),
+    );
   }
 
   Widget _simpleWorkoutAction(BuildContext context, IconData icon, String label, VoidCallback onTap) {
