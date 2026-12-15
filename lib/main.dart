@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'onboarding.dart';
+import 'fitness_catalog.dart';
 
 void main() => runApp(const FitPetApp());
 
@@ -599,9 +600,21 @@ class _FitPetHomeState extends State<FitPetHome> {
             Text('Yaptığın egzersizleri, setleri, tekrarları ve ağırlıkları kaydet.'),
             const SizedBox(height: 16),
             SizedBox(width: double.infinity, child: FilledButton.icon(
+              onPressed: _generateWorkoutPlan,
+              icon: const Icon(Icons.auto_awesome_rounded),
+              label: const Text('Akıllı program oluştur'),
+            )),
+            const SizedBox(height: 8),
+            SizedBox(width: double.infinity, child: OutlinedButton.icon(
+              onPressed: _browseExercises,
+              icon: const Icon(Icons.menu_book_rounded),
+              label: const Text('Egzersiz kütüphanesi'),
+            )),
+            const SizedBox(height: 8),
+            SizedBox(width: double.infinity, child: TextButton.icon(
               onPressed: _addWorkout,
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Antrenman kaydet'),
+              label: const Text('Serbest antrenman kaydet'),
             )),
           ]),
         )),
@@ -821,8 +834,74 @@ class _FitPetHomeState extends State<FitPetHome> {
     await widget.prefs.setString('userName', value);
   }
 
-  Future<void> _addWorkout() async {
-    final exerciseController = TextEditingController();
+  Future<void> _browseExercises() async {
+    final searchController = TextEditingController();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => StatefulBuilder(builder: (context, refresh) {
+        final results = searchExercises(searchController.text);
+        return SafeArea(child: Padding(
+          padding: EdgeInsets.fromLTRB(20, 16, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+          child: SizedBox(height: MediaQuery.of(context).size.height * .72, child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Egzersiz kütüphanesi', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 12),
+              TextField(controller: searchController, onChanged: (_) => refresh(() {}), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Hareket, kas grubu veya ekipman ara', border: OutlineInputBorder())),
+              const SizedBox(height: 10),
+              Expanded(child: ListView.builder(itemCount: results.length, itemBuilder: (context, index) {
+                final exercise = results[index];
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(child: Icon(Icons.fitness_center_rounded)),
+                  title: Text(exercise.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text('${exercise.muscleGroup} • ${exercise.equipment}'),
+                  onTap: () { Navigator.pop(sheetContext); _addWorkout(initialExercise: exercise.name); },
+                );
+              })),
+            ],
+          )),
+        ));
+      }),
+    );
+    searchController.dispose();
+  }
+
+  Future<void> _generateWorkoutPlan() async {
+    String focus = 'Tüm vücut';
+    String experience = 'Başlangıç';
+    int duration = 40;
+    final settings = await showDialog<bool>(context: context, builder: (dialogContext) => StatefulBuilder(
+      builder: (context, refresh) => AlertDialog(
+        title: const Text('Akıllı antrenman oluşturucu'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          DropdownButtonFormField<String>(value: focus, decoration: const InputDecoration(labelText: 'Antrenman bölgesi'), items: const [DropdownMenuItem(value: 'Tüm vücut', child: Text('Tüm vücut')), DropdownMenuItem(value: 'Üst vücut', child: Text('Üst vücut')), DropdownMenuItem(value: 'Alt vücut', child: Text('Alt vücut'))], onChanged: (v) => refresh(() => focus = v ?? focus)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(value: experience, decoration: const InputDecoration(labelText: 'Seviye'), items: const [DropdownMenuItem(value: 'Başlangıç', child: Text('Başlangıç')), DropdownMenuItem(value: 'Orta', child: Text('Orta')), DropdownMenuItem(value: 'İleri', child: Text('İleri'))], onChanged: (v) => refresh(() => experience = v ?? experience)),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<int>(value: duration, decoration: const InputDecoration(labelText: 'Süre'), items: const [DropdownMenuItem(value: 20, child: Text('20 dakika')), DropdownMenuItem(value: 40, child: Text('40 dakika')), DropdownMenuItem(value: 60, child: Text('60 dakika'))], onChanged: (v) => refresh(() => duration = v ?? duration)),
+        ]),
+        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Vazgeç')), FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Programı oluştur'))],
+      ),
+    ));
+    if (settings != true || !mounted) return;
+    final plan = buildWorkoutPlan(focus: focus, durationMinutes: duration, experience: experience);
+    await showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
+      title: const Text('Antrenman planın hazır'),
+      content: SizedBox(width: double.maxFinite, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('$focus • $duration dakika • $experience'),
+        const SizedBox(height: 12),
+        for (final exercise in plan) ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: const Icon(Icons.check_circle_outline_rounded), title: Text(exercise.name), subtitle: Text('${exercise.muscleGroup} • ${exercise.equipment}')),
+        const SizedBox(height: 8),
+        const Text('Bu başlangıç önerisidir. Ağrı veya rahatsızlık hissedersen hareketi bırak ve programı ihtiyacına göre düzenle.', style: TextStyle(fontSize: 12)),
+      ])),
+      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Kapat')), FilledButton(onPressed: () { Navigator.pop(dialogContext); if (plan.isNotEmpty) _addWorkout(initialExercise: plan.first.name); }, child: const Text('İlk hareketi kaydet'))],
+    ));
+  }
+
+  Future<void> _addWorkout({String initialExercise = ''}) async {
+    final exerciseController = TextEditingController(text: initialExercise);
     final setsController = TextEditingController(text: '3');
     final repsController = TextEditingController(text: '10');
     final weightController = TextEditingController(text: '0');
