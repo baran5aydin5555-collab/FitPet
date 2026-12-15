@@ -654,7 +654,7 @@ class _FitPetHomeState extends State<FitPetHome> {
           Positioned(left: 22, bottom: 27, child: _forestFlower(const Color(0xFFFFE4A6))),
           Positioned(right: 25, bottom: 37, child: _forestFlower(const Color(0xFFFFF0D1))),
           Positioned(left: 72, bottom: 17, child: _forestFlower(const Color(0xFFF3B5A4))),
-          Positioned(left: 18, bottom: 49, child: _forestCabin()),
+          Positioned(left: 12, bottom: 43, child: _forestGym()),
           Positioned(right: 17, bottom: 52, child: _forestLantern()),
           Positioned(top: 8, left: 0, right: 0, child: Center(child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
@@ -693,37 +693,47 @@ class _FitPetHomeState extends State<FitPetHome> {
     ]);
   }
 
-  Widget _forestCabin() {
-    return SizedBox(width: 112, height: 104, child: Stack(alignment: Alignment.bottomCenter, children: [
-      Positioned(bottom: 0, child: Container(width: 83, height: 56,
+  Widget _forestGym() {
+    return SizedBox(width: 142, height: 112, child: Stack(alignment: Alignment.bottomCenter, children: [
+      Positioned(bottom: 0, child: Container(width: 132, height: 66,
         decoration: BoxDecoration(
           gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
             colors: [Color(0xFFB98252), Color(0xFF805236)]),
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: BorderRadius.circular(7),
           border: Border.all(color: const Color(0xFF69452F), width: 2),
           boxShadow: const [BoxShadow(color: Color(0x553C4B31), blurRadius: 8, offset: Offset(2, 5))],
         ),
       )),
-      Positioned(bottom: 50, child: Transform.rotate(angle: -.43, child: Container(
-        width: 63, height: 20,
-        decoration: BoxDecoration(color: const Color(0xFF694334), borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: const Color(0xFF4F362D), width: 2)),
-      ))),
-      Positioned(bottom: 50, child: Transform.rotate(angle: .43, child: Container(
-        width: 63, height: 20,
-        decoration: BoxDecoration(color: const Color(0xFF8D573B), borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: const Color(0xFF4F362D), width: 2)),
-      ))),
-      Positioned(bottom: 0, child: Container(width: 25, height: 38,
-        decoration: BoxDecoration(color: const Color(0xFF563C2D), borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+      Positioned(bottom: 61, child: Transform.rotate(angle: -.42, child: Container(
+        width: 77, height: 22, decoration: BoxDecoration(color: const Color(0xFF694334),
+          borderRadius: BorderRadius.circular(4), border: Border.all(color: const Color(0xFF4F362D), width: 2))))),
+      Positioned(bottom: 61, child: Transform.rotate(angle: .42, child: Container(
+        width: 77, height: 22, decoration: BoxDecoration(color: const Color(0xFF8D573B),
+          borderRadius: BorderRadius.circular(4), border: Border.all(color: const Color(0xFF4F362D), width: 2))))),
+      Positioned(bottom: 0, left: 27, child: Container(width: 24, height: 42,
+        decoration: BoxDecoration(color: const Color(0xFF563C2D), borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
           border: Border.all(color: const Color(0xFF3F3027), width: 2)))),
-      Positioned(bottom: 26, left: 20, child: Container(width: 17, height: 17,
-        decoration: BoxDecoration(color: const Color(0xFFFFE6A1), borderRadius: BorderRadius.circular(4),
+      Positioned(bottom: 0, right: 27, child: Container(width: 24, height: 42,
+        decoration: BoxDecoration(color: const Color(0xFF563C2D), borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
+          border: Border.all(color: const Color(0xFF3F3027), width: 2)))),
+      Positioned(bottom: 14, left: 12, child: _woodDumbbell()),
+      Positioned(bottom: 14, right: 12, child: _woodDumbbell()),
+      Positioned(bottom: 16, left: 57, child: Container(width: 29, height: 30,
+        decoration: BoxDecoration(color: const Color(0xFFFFE6A1), borderRadius: BorderRadius.circular(5),
           border: Border.all(color: const Color(0xFF68452E), width: 2),
-          boxShadow: const [BoxShadow(color: Color(0x99FFE6A1), blurRadius: 8)]))),
-      Positioned(bottom: 5, right: 7, child: Icon(Icons.eco_rounded, color: const Color(0xFF426B42).withValues(alpha: .9), size: 24)),
-      Positioned(bottom: 55, right: 4, child: Container(width: 5, height: 16, color: const Color(0xFF6D4934))),
+          boxShadow: const [BoxShadow(color: Color(0x99FFE6A1), blurRadius: 9)]),
+        child: const Icon(Icons.fitness_center_rounded, color: Color(0xFF795333), size: 19))),
+      Positioned(bottom: 75, right: 4, child: Container(width: 5, height: 24, color: const Color(0xFF6D4934))),
+      Positioned(bottom: 92, right: 0, child: const Icon(Icons.flag_rounded, color: Color(0xFFFFE3A4), size: 18)),
     ]));
+  }
+
+  Widget _woodDumbbell() {
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Container(width: 8, height: 17, decoration: BoxDecoration(color: const Color(0xFF6D452D), borderRadius: BorderRadius.circular(3))),
+      Container(width: 15, height: 5, decoration: BoxDecoration(color: const Color(0xFFD3A06B), borderRadius: BorderRadius.circular(3))),
+      Container(width: 8, height: 17, decoration: BoxDecoration(color: const Color(0xFF6D452D), borderRadius: BorderRadius.circular(3))),
+    ]);
   }
 
   Widget _forestLantern() {
