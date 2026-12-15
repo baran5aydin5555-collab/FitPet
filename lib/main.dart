@@ -96,6 +96,7 @@ class _FitPetHomeState extends State<FitPetHome> {
   int _tab = 0;
   late int _water;
   late int _xp;
+  int _bond = 0;
   late String _pet;
   late String _petName;
   late String _userName;
@@ -114,6 +115,7 @@ class _FitPetHomeState extends State<FitPetHome> {
     _sleepHours = widget.prefs.getString('sleepDate') == today ? (widget.prefs.getDouble('sleepHours') ?? 0) : 0;
     _dailyQuestDone = widget.prefs.getString('questDate') == today && widget.prefs.getBool('dailyQuestDone') == true;
     _xp = widget.prefs.getInt('xp') ?? 0;
+    _bond = widget.prefs.getInt('bond') ?? 0;
     _pet = widget.prefs.getString('pet') ?? '🐺';
     _petName = widget.prefs.getString('petName') ?? 'Luna';
     _userName = widget.prefs.getString('userName') ?? 'Dostum';
@@ -197,6 +199,19 @@ class _FitPetHomeState extends State<FitPetHome> {
     setState(() => _xp = (_xp + value).clamp(0, 999999));
     await widget.prefs.setInt('xp', _xp);
   }
+
+  Future<void> _petInteraction() async {
+    if (_bond >= 100) {
+      _showMessage(context, '$_petName ile bağınız zaten çok güçlü!');
+      return;
+    }
+    setState(() => _bond = (_bond + 1).clamp(0, 100));
+    await widget.prefs.setInt('bond', _bond);
+    if (mounted) _showMessage(context, '$_petName mutlu oldu • Bağ +1');
+  }
+
+  int get _level => (_xp ~/ 100) + 1;
+  double get _levelProgress => (_xp % 100) / 100;
 
   Future<void> _savePet() async {
     final name = _petNameController.text.trim();
@@ -307,6 +322,18 @@ class _FitPetHomeState extends State<FitPetHome> {
     return date != null && !date.isAfter(DateTime.now()) && DateTime.now().difference(date).inDays < 7;
   }).length;
 
+  List<Map<String, dynamic>> get _weeklyActivity {
+    const labels = ['P', 'S', 'Ç', 'P', 'C', 'C', 'P'];
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return List.generate(7, (index) {
+      final date = today.subtract(Duration(days: 6 - index));
+      final key = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+      final count = _workouts.where((item) => item['dateKey'] == key).length;
+      return {'label': labels[date.weekday - 1], 'count': count, 'date': date};
+    });
+  }
+
   static const _icons = [
     Icons.grid_view_rounded, Icons.pets_rounded, Icons.fitness_center_rounded,
     Icons.restaurant_rounded, Icons.flag_rounded, Icons.insights_rounded,
@@ -335,7 +362,7 @@ class _FitPetHomeState extends State<FitPetHome> {
         Row(children: [
           Expanded(child: _metric(context, 'Antrenman', '$_weeklyWorkoutCount', 'Son 7 gün', Icons.fitness_center_rounded)),
           const SizedBox(width: 12),
-          Expanded(child: _metric(context, 'Günlük XP', '$_xp', 'Seviye 4', Icons.bolt_rounded)),
+          Expanded(child: _metric(context, 'Toplam XP', '$_xp', 'Seviye $_level', Icons.bolt_rounded)),
         ]),
         const SizedBox(height: 18),
         _sectionHeader(context, 'Günlük hedefler', 'Hepsini gör'),
@@ -372,25 +399,29 @@ class _FitPetHomeState extends State<FitPetHome> {
             Text('Aktif günler', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              for (final day in ['P', 'S', 'Ç', 'P', 'C', 'C', 'P'])
+              for (final day in _weeklyActivity)
                 Column(children: [
                   Container(
                     width: 32, height: 54,
                     decoration: BoxDecoration(
-                      color: day == 'P' ? Theme.of(context).colorScheme.primary.withValues(alpha: .18) : Theme.of(context).colorScheme.surfaceContainerHighest,
+                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     alignment: Alignment.bottomCenter,
                     child: Container(
-                      height: day == 'P' ? 28 : 8, width: 32,
+                      height: day['count'] == 0 ? 5 : (8 + (day['count'] as int).clamp(1, 3) * 12).toDouble(),
+                      width: 32,
                       decoration: BoxDecoration(
-                        color: day == 'P' ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant,
+                        color: day['count'] == 0 ? Theme.of(context).colorScheme.outlineVariant : Theme.of(context).colorScheme.primary,
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                   ),
                   const SizedBox(height: 7),
-                  Text(day, style: Theme.of(context).textTheme.labelSmall),
+                  Text(day['label'] as String, style: Theme.of(context).textTheme.labelSmall),
+                  Text('${day['count']}', style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold,
+                  )),
                 ]),
             ]),
           ]),
@@ -451,20 +482,20 @@ class _FitPetHomeState extends State<FitPetHome> {
         Row(children: [
           const Icon(Icons.favorite_rounded, color: Color(0xFFFF8FAE), size: 16),
           const SizedBox(width: 6),
-          const Text('Bağ seviyesi 4', style: TextStyle(color: Colors.white, fontSize: 11)),
+          Text('Bağ $_bond / 100', style: const TextStyle(color: Colors.white, fontSize: 11)),
           const Spacer(),
           Text('$_xp XP', style: const TextStyle(color: Colors.white, fontSize: 11)),
         ]),
         const SizedBox(height: 7),
         ClipRRect(
           borderRadius: BorderRadius.circular(20),
-          child: LinearProgressIndicator(value: (_xp / 300).clamp(0.0, 1.0), minHeight: 6, backgroundColor: Colors.white12,
+          child: LinearProgressIndicator(value: _levelProgress, minHeight: 6, backgroundColor: Colors.white12,
             valueColor: const AlwaysStoppedAnimation(Color(0xFF9AA88B))),
         ),
         const SizedBox(height: 14),
         Row(children: [
           Expanded(child: OutlinedButton.icon(
-            onPressed: () => _addXp(10),
+            onPressed: _petInteraction,
             icon: const Icon(Icons.favorite_border_rounded, size: 17),
             label: const Text('Sev'),
             style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white24)),
