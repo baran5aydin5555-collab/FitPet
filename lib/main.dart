@@ -18,7 +18,7 @@ class FitPetApp extends StatefulWidget {
 }
 
 class _FitPetAppState extends State<FitPetApp> {
-  ThemeMode _mode = ThemeMode.light;
+  ThemeMode _mode = ThemeMode.dark;
   SharedPreferences? _prefs;
   bool _loading = true;
 
@@ -33,7 +33,7 @@ class _FitPetAppState extends State<FitPetApp> {
     if (!mounted) return;
     setState(() {
       _prefs = prefs;
-      _mode = prefs.getBool('darkTheme') == false ? ThemeMode.light : ThemeMode.dark;
+      _mode = ThemeMode.dark;
       _loading = false;
     });
   }
@@ -54,40 +54,40 @@ class _FitPetAppState extends State<FitPetApp> {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF648D78);
+    const seed = Color(0xFFA78BFA);
     return MaterialApp(
       title: 'FitPet',
       debugShowCheckedModeBanner: false,
       themeMode: _mode,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF244B3C), brightness: Brightness.light,
-          primary: const Color(0xFF244B3C), secondary: const Color(0xFFE58B55), surface: const Color(0xFFFFFCF5)),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF211A38), brightness: Brightness.light,
+          primary: const Color(0xFF211A38), secondary: const Color(0xFFFF6BCB), surface: const Color(0xFF1C1730)),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF5F2E9),
-        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFF5F2E9), surfaceTintColor: Colors.transparent,
-          elevation: 0, titleTextStyle: TextStyle(color: Color(0xFF20392F), fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: -.7)),
-        cardTheme: CardThemeData(color: const Color(0xFFFFFCF5), elevation: 0, margin: EdgeInsets.zero,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: const BorderSide(color: Color(0xFFE9E4D8)))),
-        textTheme: ThemeData.light().textTheme.apply(bodyColor: const Color(0xFF24372E), displayColor: const Color(0xFF24372E)),
-        filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: const Color(0xFF244B3C),
+        scaffoldBackgroundColor: const Color(0xFF100D1C),
+        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFF100D1C), surfaceTintColor: Colors.transparent,
+          elevation: 0, titleTextStyle: TextStyle(color: Color(0xFFF5F0FF), fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: -.7)),
+        cardTheme: CardThemeData(color: const Color(0xFF1C1730), elevation: 0, margin: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: const BorderSide(color: Color(0xFF342B50)))),
+        textTheme: ThemeData.light().textTheme.apply(bodyColor: const Color(0xFFF0EAFE), displayColor: const Color(0xFFF0EAFE)),
+        filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: const Color(0xFF211A38),
           foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15), textStyle: const TextStyle(fontWeight: FontWeight.w800))),
-        inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: const Color(0xFFF7F5EF),
+        inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: const Color(0xFF171226),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFE7E1D5))),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFF648D78), width: 1.5))),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFF3A3155))),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFA78BFA), width: 1.5))),
       ),
       darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF8DB69A), brightness: Brightness.dark,
-          primary: const Color(0xFF9AC5A7), secondary: const Color(0xFFE9A06A), surface: const Color(0xFF1C2923)),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFA78BFA), brightness: Brightness.dark,
+          primary: const Color(0xFFA78BFA), secondary: const Color(0xFFFF6BCB), surface: const Color(0xFF1C1730)),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFF101B16),
-        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFF101B16), surfaceTintColor: Colors.transparent, elevation: 0,
-          titleTextStyle: TextStyle(color: Color(0xFFEAF2E9), fontSize: 22, fontWeight: FontWeight.w900)),
-        cardTheme: CardThemeData(color: const Color(0xFF1C2923), elevation: 0, margin: EdgeInsets.zero,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: const BorderSide(color: Color(0xFF2B3B32)))),
-        filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: const Color(0xFF8DB69A),
-          foregroundColor: const Color(0xFF14251B), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        scaffoldBackgroundColor: const Color(0xFF100D1C),
+        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFF100D1C), surfaceTintColor: Colors.transparent, elevation: 0,
+          titleTextStyle: TextStyle(color: Color(0xFFF5F0FF), fontSize: 22, fontWeight: FontWeight.w900)),
+        cardTheme: CardThemeData(color: const Color(0xFF1C1730), elevation: 0, margin: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: const BorderSide(color: Color(0xFF342B50)))),
+        filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: const Color(0xFFA78BFA),
+          foregroundColor: const Color(0xFF100D1C), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15), textStyle: const TextStyle(fontWeight: FontWeight.w800))),
       ),
       home: _loading
@@ -327,7 +327,7 @@ class _FitPetHomeState extends State<FitPetHome> {
             child: Row(children: [
               CircleAvatar(
                 radius: 25,
-                backgroundColor: const Color(0xFF30264B),
+                backgroundColor: const Color(0xFF34265C),
                 child: Text(_pet, style: const TextStyle(fontSize: 28)),
               ),
               const SizedBox(width: 12),
@@ -369,10 +369,10 @@ class _FitPetHomeState extends State<FitPetHome> {
               child: Container(
                 height: 76,
                 decoration: BoxDecoration(
-                  color: dark ? const Color(0xE6222D26) : const Color(0xEFFFFFFF),
+                  color: const Color(0xE61C1730),
                   borderRadius: BorderRadius.circular(28),
                   border: Border.all(
-                    color: dark ? Colors.white.withValues(alpha: .10) : const Color(0xFFDCE8DF).withValues(alpha: .9),
+                    color: dark ? Colors.white.withValues(alpha: .10) : const Color(0xFF493D68).withValues(alpha: .9),
                   ),
                   boxShadow: [
                     BoxShadow(
@@ -398,7 +398,7 @@ class _FitPetHomeState extends State<FitPetHome> {
 
   Widget _glassNavItem(int index, IconData icon, String label, bool dark) {
     final selected = (_tab > 3 ? 0 : _tab) == index;
-    const accent = Color(0xFF648D78);
+    const accent = Color(0xFFA78BFA);
     return Expanded(
       child: Semantics(
         button: true,
@@ -488,16 +488,16 @@ class _FitPetHomeState extends State<FitPetHome> {
     return ListView(padding: const EdgeInsets.fromLTRB(18, 12, 18, 32), children: [
       Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(_todayLabel(), style: const TextStyle(color: Color(0xFFB66F43), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+          Text(_todayLabel(), style: const TextStyle(color: Color(0xFFFF9C6B), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
           const SizedBox(height: 5),
           Text('Selam, $_userName', style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -1.1)),
           const SizedBox(height: 3),
-          Text('Bugün kendin için güzel bir şey yap.', style: theme.textTheme.bodySmall?.copyWith(color: const Color(0xFF7B857C), fontWeight: FontWeight.w600)),
+          Text('Bugün kendin için güzel bir şey yap.', style: theme.textTheme.bodySmall?.copyWith(color: const Color(0xFF9B91B5), fontWeight: FontWeight.w600)),
         ])),
-        Material(color: const Color(0xFFFFFCF5), borderRadius: BorderRadius.circular(17),
+        Material(color: const Color(0xFF1C1730), borderRadius: BorderRadius.circular(17),
           child: InkWell(borderRadius: BorderRadius.circular(17), onTap: () => setState(() => _tab = 5),
-            child: Container(width: 48, height: 48, decoration: BoxDecoration(borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFFE9E4D8))),
-              child: const Icon(Icons.notifications_none_rounded, color: Color(0xFF315C48)))),
+            child: Container(width: 48, height: 48, decoration: BoxDecoration(borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFF342B50))),
+              child: const Icon(Icons.notifications_none_rounded, color: Color(0xFF5D46A8)))),
         ),
       ]),
       const SizedBox(height: 20),
@@ -505,7 +505,7 @@ class _FitPetHomeState extends State<FitPetHome> {
       const SizedBox(height: 14),
       Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFE2EAE4))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [const Icon(Icons.local_fire_department_rounded, color: Color(0xFF648D78), size: 23), const SizedBox(width: 7), const Expanded(child: Text('Hareket serin', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16))), Text('$_weeklyWorkoutCount / 3 gün', style: const TextStyle(color: Color(0xFF648D78), fontWeight: FontWeight.w800, fontSize: 12))]),
+          Row(children: [const Icon(Icons.local_fire_department_rounded, color: Color(0xFFA78BFA), size: 23), const SizedBox(width: 7), const Expanded(child: Text('Hareket serin', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16))), Text('$_weeklyWorkoutCount / 3 gün', style: const TextStyle(color: Color(0xFFA78BFA), fontWeight: FontWeight.w800, fontSize: 12))]),
           const SizedBox(height: 12),
           Row(
             children: _weeklyActivity.map((day) {
@@ -517,12 +517,12 @@ class _FitPetHomeState extends State<FitPetHome> {
                     Container(
                       height: 38,
                       decoration: BoxDecoration(
-                        color: active ? const Color(0xFF648D78) : const Color(0xFFF0F4F1),
+                        color: active ? const Color(0xFFA78BFA) : const Color(0xFF241D3B),
                         borderRadius: BorderRadius.circular(11),
                       ),
                       child: Center(child: Icon(
                         active ? Icons.check_rounded : Icons.circle_outlined,
-                        color: active ? Colors.white : const Color(0xFFD7C9C3),
+                        color: active ? Colors.white : const Color(0xFF493D68),
                         size: 17,
                       )),
                     ),
@@ -540,20 +540,20 @@ class _FitPetHomeState extends State<FitPetHome> {
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('Bugünkü hedeflerin', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -.4)), TextButton(onPressed: () => setState(() => _tab = 4), child: const Text('Tümünü gör'))]),
       const SizedBox(height: 8),
       Row(children: [
-        Expanded(child: _miniGoal(context, Icons.water_drop_rounded, 'Su', '$_water/8', _water / 8, const Color(0xFF58A9E8), () => _setWater(_water + 1))),
+        Expanded(child: _miniGoal(context, Icons.water_drop_rounded, 'Su', '$_water/8', _water / 8, const Color(0xFF64D9FF), () => _setWater(_water + 1))),
         const SizedBox(width: 9),
-        Expanded(child: _miniGoal(context, Icons.restaurant_rounded, 'Kalori', '$_todayCalories', (_todayCalories / 2000).clamp(0.0, 1.0), const Color(0xFFF0A34E), () => setState(() => _tab = 3))),
+        Expanded(child: _miniGoal(context, Icons.restaurant_rounded, 'Kalori', '$_todayCalories', (_todayCalories / 2000).clamp(0.0, 1.0), const Color(0xFFFFB45E), () => setState(() => _tab = 3))),
         const SizedBox(width: 9),
-        Expanded(child: _miniGoal(context, Icons.bedtime_rounded, 'Uyku', _sleepHours == 0 ? '—' : _sleepHours.toStringAsFixed(1) + 's', (_sleepHours / 8).clamp(0.0, 1.0), const Color(0xFF9A82D9), _logSleep)),
+        Expanded(child: _miniGoal(context, Icons.bedtime_rounded, 'Uyku', _sleepHours == 0 ? '—' : _sleepHours.toStringAsFixed(1) + 's', (_sleepHours / 8).clamp(0.0, 1.0), const Color(0xFFA78BFA), _logSleep)),
       ]),
       const SizedBox(height: 20),
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('Bugünün görevi', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -.4)), TextButton(onPressed: () => setState(() => _tab = 4), child: const Text('Görevler'))]),
-      Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: const Color(0xFFEAE7DA), borderRadius: BorderRadius.circular(20)),
+      Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: const Color(0xFF241D3B), borderRadius: BorderRadius.circular(20)),
         child: Row(children: [
-          Container(width: 46, height: 46, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.directions_walk_rounded, color: Color(0xFF648D78), size: 25)),
+          Container(width: 46, height: 46, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.directions_walk_rounded, color: Color(0xFFA78BFA), size: 25)),
           const SizedBox(width: 12),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(_dailyQuestDone ? 'Görev tamamlandı!' : '20 dakika hareket et', style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF4C3430))), const SizedBox(height: 3), Text(_dailyQuestDone ? '+50 XP ödülünü aldın' : 'Tamamla ve +50 XP kazan', style: const TextStyle(fontSize: 12, color: Color(0xFF92736D)))])),
-          IconButton(onPressed: _dailyQuestDone ? null : _completeDailyQuest, icon: Icon(_dailyQuestDone ? Icons.check_circle_rounded : Icons.arrow_forward_rounded, color: const Color(0xFF648D78))),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(_dailyQuestDone ? 'Görev tamamlandı!' : '20 dakika hareket et', style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFFF0EAFE))), const SizedBox(height: 3), Text(_dailyQuestDone ? '+50 XP ödülünü aldın' : 'Tamamla ve +50 XP kazan', style: const TextStyle(fontSize: 12, color: Color(0xFFB9AED1)))])),
+          IconButton(onPressed: _dailyQuestDone ? null : _completeDailyQuest, icon: Icon(_dailyQuestDone ? Icons.check_circle_rounded : Icons.arrow_forward_rounded, color: const Color(0xFFA78BFA))),
         ])),
       const SizedBox(height: 20),
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('Gelişim özeti', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -.4)), TextButton(onPressed: () => setState(() => _tab = 5), child: const Text('İstatistikler'))]),
@@ -567,7 +567,7 @@ class _FitPetHomeState extends State<FitPetHome> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: color, size: 21), const SizedBox(height: 10),
         Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
         Text(title, style: const TextStyle(fontSize: 11, color: Color(0xFF78877F), fontWeight: FontWeight.w700)), const SizedBox(height: 9),
-        ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: progress.clamp(0, 1), minHeight: 5, backgroundColor: const Color(0xFFE8EFEB), valueColor: AlwaysStoppedAnimation(color))),
+        ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: progress.clamp(0, 1), minHeight: 5, backgroundColor: const Color(0xFF241D3B), valueColor: AlwaysStoppedAnimation(color))),
       ])));
   }
   Widget _petCard(BuildContext context) {
@@ -575,9 +575,9 @@ class _FitPetHomeState extends State<FitPetHome> {
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-          colors: [Color(0xFF183D30), Color(0xFF285744), Color(0xFF47765A)]),
+          colors: [Color(0xFF211A38), Color(0xFF30234F), Color(0xFF5D46A8)]),
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: const Color(0xFF6F9677).withValues(alpha: .45)),
+        border: Border.all(color: const Color(0xFF8B72D8).withValues(alpha: .45)),
         boxShadow: const [BoxShadow(color: Color(0x33213F30), blurRadius: 28, offset: Offset(0, 14))],
       ),
       child: Column(
@@ -606,14 +606,14 @@ class _FitPetHomeState extends State<FitPetHome> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFBDE8C8),
+                  color: const Color(0xFFDCCBFF),
                   borderRadius: BorderRadius.circular(30),
                 ),
                 child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.circle, size: 7, color: Color(0xFF25834A)),
+                  Icon(Icons.circle, size: 7, color: Color(0xFF66D9B5)),
                   SizedBox(width: 6),
                   Text('Keyfi yerinde', style: TextStyle(
-                    color: Color(0xFF246B40), fontSize: 10, fontWeight: FontWeight.w800,
+                    color: Color(0xFF52C9A5), fontSize: 10, fontWeight: FontWeight.w800,
                   )),
                 ]),
               ),
@@ -629,7 +629,7 @@ class _FitPetHomeState extends State<FitPetHome> {
                   width: 154, height: 154,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0xFFE9B27E).withValues(alpha: .30),
+                    color: const Color(0xFFFFB45E).withValues(alpha: .30),
                     border: Border.all(color: Colors.white.withValues(alpha: .35), width: 2),
                   ),
                 ),
@@ -647,7 +647,7 @@ class _FitPetHomeState extends State<FitPetHome> {
                   child: Container(
                     width: 94, height: 12,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF102B20).withValues(alpha: .32),
+                      color: const Color(0xFF100D1C).withValues(alpha: .32),
                       borderRadius: BorderRadius.circular(30),
                     ),
                   ),
@@ -661,7 +661,7 @@ class _FitPetHomeState extends State<FitPetHome> {
           const SizedBox(height: 4),
           const Text('Bugün birlikte harika şeyler başarabiliriz!',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Color(0xFFFFEAE4), fontSize: 12, fontWeight: FontWeight.w600)),
+            style: TextStyle(color: Color(0xFF39213B), fontSize: 12, fontWeight: FontWeight.w600)),
           const SizedBox(height: 17),
           Container(
             padding: const EdgeInsets.all(13),
@@ -672,7 +672,7 @@ class _FitPetHomeState extends State<FitPetHome> {
             ),
             child: Column(children: [
               Row(children: [
-                const Icon(Icons.favorite_rounded, color: Color(0xFFFFD8D5), size: 17),
+                const Icon(Icons.favorite_rounded, color: Color(0xFFFFA6C8), size: 17),
                 const SizedBox(width: 7),
                 const Text('Aranızdaki bağ', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
                 const Spacer(),
@@ -720,7 +720,7 @@ class _FitPetHomeState extends State<FitPetHome> {
                 label: const Text('Yanına git'),
                 style: FilledButton.styleFrom(
                   backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF527E6B),
+                  foregroundColor: const Color(0xFF9C86E8),
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                 ),
@@ -758,32 +758,32 @@ class _FitPetHomeState extends State<FitPetHome> {
         child: Stack(fit: StackFit.expand, children: [
           const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
             begin: Alignment.topCenter, end: Alignment.bottomCenter,
-            colors: [Color(0xFFB8D9C0), Color(0xFFE4E9B8), Color(0xFF8FAF78)],
+            colors: [Color(0xFFDCCBFF), Color(0xFFE5D9FF), Color(0xFFB8A0FF)],
             stops: [0, .58, 1],
           ))),
           Positioned(top: 25, right: 34, child: Container(width: 54, height: 54,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFFFF1BD).withValues(alpha: .88),
-              boxShadow: [BoxShadow(color: const Color(0xFFFFE9A3).withValues(alpha: .6), blurRadius: 30, spreadRadius: 8)]))),
-          Positioned(top: 20, left: 16, child: _forestTree(76, const Color(0xFF527D58))),
-          Positioned(top: 42, right: 4, child: _forestTree(100, const Color(0xFF426C4C))),
-          Positioned(top: 94, left: -12, child: _forestTree(92, const Color(0xFF6F9560))),
-          Positioned(top: 104, right: 42, child: _forestTree(68, const Color(0xFF789A61))),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFFFD68A).withValues(alpha: .88),
+              boxShadow: [BoxShadow(color: const Color(0xFFFFD68A).withValues(alpha: .6), blurRadius: 30, spreadRadius: 8)]))),
+          Positioned(top: 20, left: 16, child: _forestTree(76, const Color(0xFF9277DB))),
+          Positioned(top: 42, right: 4, child: _forestTree(100, const Color(0xFF8066C5))),
+          Positioned(top: 94, left: -12, child: _forestTree(92, const Color(0xFF9B83E8))),
+          Positioned(top: 104, right: 42, child: _forestTree(68, const Color(0xFFA78BFA))),
           Positioned(left: -35, right: -35, bottom: -82, child: Container(height: 190,
-            decoration: const BoxDecoration(color: Color(0xFF668D59), borderRadius: BorderRadius.all(Radius.elliptical(260, 130))))),
+            decoration: const BoxDecoration(color: Color(0xFF8F74DA), borderRadius: BorderRadius.all(Radius.elliptical(260, 130))))),
           Positioned(left: 60, right: 36, bottom: -105, child: Container(height: 170,
-            decoration: const BoxDecoration(color: Color(0xFF89A96A), borderRadius: BorderRadius.all(Radius.elliptical(250, 120))))),
+            decoration: const BoxDecoration(color: Color(0xFFB49EFF), borderRadius: BorderRadius.all(Radius.elliptical(250, 120))))),
           Positioned(left: 0, right: 0, bottom: 0, child: Container(height: 48,
             decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-              colors: [const Color(0xFF799C61).withValues(alpha: 0), const Color(0xFF557C4B)])))),
-          Positioned(left: 22, bottom: 27, child: _forestFlower(const Color(0xFFFFE4A6))),
-          Positioned(right: 25, bottom: 37, child: _forestFlower(const Color(0xFFFFF0D1))),
-          Positioned(left: 72, bottom: 17, child: _forestFlower(const Color(0xFFF3B5A4))),
+              colors: [const Color(0xFFA78BFA).withValues(alpha: 0), const Color(0xFF8066C5)])))),
+          Positioned(left: 22, bottom: 27, child: _forestFlower(const Color(0xFFFFD68A))),
+          Positioned(right: 25, bottom: 37, child: _forestFlower(const Color(0xFFFFE7B5))),
+          Positioned(left: 72, bottom: 17, child: _forestFlower(const Color(0xFFFF9BCB))),
           Positioned(left: 12, bottom: 36, child: _cozyPetNook()),
           Positioned(right: 17, bottom: 52, child: _forestLantern()),
           Positioned(top: 8, left: 0, right: 0, child: Center(child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
             decoration: BoxDecoration(color: Colors.white.withValues(alpha: .72), borderRadius: BorderRadius.circular(30)),
-            child: const Text('ORMAN YUVASI', style: TextStyle(color: Color(0xFF466447), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.1))))),
+            child: const Text('ORMAN YUVASI', style: TextStyle(color: Color(0xFF7862BD), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.1))))),
           Positioned(left: 0, right: 0, bottom: 38, child: Column(children: [
             GestureDetector(
               onTap: _petInteraction,
@@ -792,11 +792,11 @@ class _FitPetHomeState extends State<FitPetHome> {
             const SizedBox(height: 2),
             Text(_petName, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900,
               shadows: [Shadow(color: Color(0x88405C3C), blurRadius: 8, offset: Offset(0, 2))])),
-            const Text('Seninle sohbet etmeye hazır 💬', style: TextStyle(color: Color(0xFFF4F6DF), fontSize: 11, fontWeight: FontWeight.w700,
+            const Text('Seninle sohbet etmeye hazır 💬', style: TextStyle(color: Color(0xFF2B2442), fontSize: 11, fontWeight: FontWeight.w700,
               shadows: [Shadow(color: Color(0x88405C3C), blurRadius: 6)])),
           ])),
           const Positioned(left: 14, bottom: 13, child: Icon(Icons.grass_rounded, size: 32, color: Color(0xCC416B43))),
-          const Positioned(right: 14, bottom: 12, child: Icon(Icons.local_florist_rounded, size: 29, color: Color(0xFFFFE3A4))),
+          const Positioned(right: 14, bottom: 12, child: Icon(Icons.local_florist_rounded, size: 29, color: Color(0xFFFFD68A))),
         ]),
       ),
       const SizedBox(height: 12),
@@ -809,7 +809,7 @@ class _FitPetHomeState extends State<FitPetHome> {
       Container(padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(color: const Color(0xFFEAF1E3), borderRadius: BorderRadius.circular(18)),
         child: Row(children: [
-          const Icon(Icons.eco_rounded, color: Color(0xFF557B4D), size: 22),
+          const Icon(Icons.eco_rounded, color: Color(0xFF8066C5), size: 22),
           const SizedBox(width: 10),
           const Expanded(child: Text('Bu yuva seninle birlikte büyüyecek. Alışkanlıklarınla yeni orman alanları açılacak.',
             style: TextStyle(color: Color(0xFF486344), fontSize: 12, height: 1.35, fontWeight: FontWeight.w600))),
@@ -824,36 +824,36 @@ class _FitPetHomeState extends State<FitPetHome> {
       Positioned(bottom: 0, child: Container(width: 126, height: 50,
         decoration: BoxDecoration(
           gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-            colors: [Color(0xFFE8D8C4), Color(0xFFC5A98D)]),
+            colors: [Color(0xFF352B51), Color(0xFFB9AED1)]),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color(0xFFB99A7C), width: 2),
+          border: Border.all(color: const Color(0xFF9B8ABF), width: 2),
           boxShadow: const [BoxShadow(color: Color(0x33465B48), blurRadius: 10, offset: Offset(0, 5))],
         ),
       )),
       Positioned(bottom: 30, child: Container(width: 96, height: 38,
         decoration: BoxDecoration(
-          color: const Color(0xFFF7EDE0),
+          color: const Color(0xFF241D3B),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: const Color(0xFFD6C2AA), width: 2),
+          border: Border.all(color: const Color(0xFF493D68), width: 2),
         ),
-        child: const Center(child: Icon(Icons.favorite_rounded, color: Color(0xFFD99B9B), size: 19)),
+        child: const Center(child: Icon(Icons.favorite_rounded, color: Color(0xFFFF8FB5), size: 19)),
       )),
-      Positioned(bottom: 8, left: 12, child: Icon(Icons.toys_rounded, color: const Color(0xFF9A826A), size: 22)),
+      Positioned(bottom: 8, left: 12, child: Icon(Icons.toys_rounded, color: const Color(0xFFB9AED1), size: 22)),
       Positioned(bottom: 7, right: 12, child: Icon(Icons.spa_rounded, color: const Color(0xFF6F9678), size: 25)),
     ]));
   }
 
   Widget _forestLantern() {
     return Container(width: 25, height: 36,
-      decoration: BoxDecoration(color: const Color(0xFF78583B), borderRadius: BorderRadius.circular(7),
+      decoration: BoxDecoration(color: const Color(0xFF8B72D8), borderRadius: BorderRadius.circular(7),
         boxShadow: const [BoxShadow(color: Color(0x55FFE6A1), blurRadius: 12, spreadRadius: 2)]),
-      child: const Icon(Icons.lightbulb_rounded, color: Color(0xFFFFE6A1), size: 19));
+      child: const Icon(Icons.lightbulb_rounded, color: Color(0xFFFFD68A), size: 19));
   }
 
   Widget _forestTree(double size, Color color) {
     return SizedBox(width: size, height: size * 1.25, child: Stack(alignment: Alignment.topCenter, children: [
       Positioned(bottom: 0, child: Container(width: size * .13, height: size * .55,
-        decoration: BoxDecoration(color: const Color(0xFF795B42), borderRadius: BorderRadius.circular(8)))),
+        decoration: BoxDecoration(color: const Color(0xFF9B8ABF), borderRadius: BorderRadius.circular(8)))),
       Container(width: size, height: size, decoration: BoxDecoration(color: color, shape: BoxShape.circle,
         boxShadow: [BoxShadow(color: color.withValues(alpha: .2), blurRadius: 8, offset: const Offset(2, 5))])),
       Positioned(top: size * .18, left: size * .18, child: Container(width: size * .25, height: size * .18,
@@ -864,11 +864,11 @@ class _FitPetHomeState extends State<FitPetHome> {
   Widget _forestFlower(Color color) => Icon(Icons.local_florist_rounded, size: 17, color: color);
 
   Widget _habitatAction({required IconData icon, required String label, required VoidCallback onTap}) {
-    return Material(color: const Color(0xFFF0F4EA), borderRadius: BorderRadius.circular(15),
+    return Material(color: const Color(0xFF241D3B), borderRadius: BorderRadius.circular(15),
       child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(15),
         child: Padding(padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 9),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, size: 17, color: const Color(0xFF56764E)),
+            Icon(icon, size: 17, color: const Color(0xFF8066C5)),
             const SizedBox(width: 7),
             Flexible(child: Text(label, overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Color(0xFF486344), fontWeight: FontWeight.w800, fontSize: 12))),
@@ -929,7 +929,7 @@ class _FitPetHomeState extends State<FitPetHome> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFFEAF3EC), Color(0xFFF8FBF8)],
+                colors: [Color(0xFF241D3B), Color(0xFF2A2242)],
               ),
             ),
             child: Column(
@@ -938,16 +938,16 @@ class _FitPetHomeState extends State<FitPetHome> {
                 Row(children: [
                   Container(
                     width: 44, height: 44,
-                    decoration: BoxDecoration(color: const Color(0xFFD7E8DA), borderRadius: BorderRadius.circular(14)),
-                    child: const Icon(Icons.fitness_center_rounded, color: Color(0xFF426B52)),
+                    decoration: BoxDecoration(color: const Color(0xFF493D68), borderRadius: BorderRadius.circular(14)),
+                    child: const Icon(Icons.fitness_center_rounded, color: Color(0xFF8066C5)),
                   ),
                   const Spacer(),
-                  Text('${_workouts.length} kayıt', style: const TextStyle(color: Color(0xFF587563), fontWeight: FontWeight.w700)),
+                  Text('${_workouts.length} kayıt', style: const TextStyle(color: Color(0xFFB9AED1), fontWeight: FontWeight.w700)),
                 ]),
                 const SizedBox(height: 18),
-                const Text('Bugün kendin için\nbir adım at.', style: TextStyle(fontSize: 23, height: 1.15, fontWeight: FontWeight.w900, color: Color(0xFF263B2D))),
+                const Text('Bugün kendin için\nbir adım at.', style: TextStyle(fontSize: 23, height: 1.15, fontWeight: FontWeight.w900, color: Color(0xFF211A38))),
                 const SizedBox(height: 7),
-                const Text('Planını oluştur, gerisini FitPet ile birlikte hallet.', style: TextStyle(color: Color(0xFF607568))),
+                const Text('Planını oluştur, gerisini FitPet ile birlikte hallet.', style: TextStyle(color: Color(0xFFB9AED1))),
                 const SizedBox(height: 18),
                 SizedBox(
                   width: double.infinity,
@@ -956,7 +956,7 @@ class _FitPetHomeState extends State<FitPetHome> {
                     icon: const Icon(Icons.auto_awesome_rounded),
                     label: const Text('Bana program hazırla'),
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF648D78),
+                      backgroundColor: const Color(0xFFA78BFA),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 15),
                     ),
@@ -986,7 +986,7 @@ class _FitPetHomeState extends State<FitPetHome> {
           Card(child: Padding(
             padding: const EdgeInsets.all(20),
             child: Row(children: [
-              const Icon(Icons.event_note_rounded, size: 30, color: Color(0xFF648D78)),
+              const Icon(Icons.event_note_rounded, size: 30, color: Color(0xFFA78BFA)),
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('Henüz antrenman yok', style: TextStyle(fontWeight: FontWeight.w800)),
@@ -1044,11 +1044,11 @@ class _FitPetHomeState extends State<FitPetHome> {
             Text('$_todayCalories kcal', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.primary)),
             const SizedBox(height: 14),
             Row(children: [
-              Expanded(child: _nutritionMetric(context, 'Protein', '$_todayProtein g', const Color(0xFF70C8A0))),
+              Expanded(child: _nutritionMetric(context, 'Protein', '$_todayProtein g', const Color(0xFF66D9B5))),
               const SizedBox(width: 8),
               Expanded(child: _nutritionMetric(context, 'Karbonhidrat', '$_todayCarbs g', const Color(0xFFFFB45E))),
               const SizedBox(width: 8),
-              Expanded(child: _nutritionMetric(context, 'Yağ', '$_todayFat g', const Color(0xFF8FAEFF))),
+              Expanded(child: _nutritionMetric(context, 'Yağ', '$_todayFat g', const Color(0xFF64D9FF))),
             ]),
             const SizedBox(height: 16),
             SizedBox(width: double.infinity, child: FilledButton.icon(
@@ -1245,7 +1245,7 @@ class _FitPetHomeState extends State<FitPetHome> {
             children: [
               Row(children: [
                 Expanded(child: Text('FitPet içerik dünyası', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900))),
-                Text('${fitPetContentLibrary.length} içerik', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: const Color(0xFF648D78), fontWeight: FontWeight.w800)),
+                Text('${fitPetContentLibrary.length} içerik', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: const Color(0xFFA78BFA), fontWeight: FontWeight.w800)),
               ]),
               const SizedBox(height: 5),
               Text('Egzersizden beslenmeye, toparlanmadan pet koçuna kadar keşfet.', style: Theme.of(context).textTheme.bodySmall),
@@ -1273,7 +1273,7 @@ class _FitPetHomeState extends State<FitPetHome> {
                       };
                       return ListTile(
                         contentPadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-                        leading: CircleAvatar(backgroundColor: const Color(0xFFEAF2EB), child: Icon(icon, color: const Color(0xFF557B62))),
+                        leading: CircleAvatar(backgroundColor: const Color(0xFF241D3B), child: Icon(icon, color: const Color(0xFF9277DB))),
                         title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w700)),
                         subtitle: Padding(padding: const EdgeInsets.only(top: 4), child: Text(item.description, maxLines: 2, overflow: TextOverflow.ellipsis)),
                         onTap: () => showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
@@ -1398,7 +1398,7 @@ class _FitPetHomeState extends State<FitPetHome> {
                 padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Color(0xFF244C39), Color(0xFF648D78)],
+                    colors: [Color(0xFF30234F), Color(0xFFA78BFA)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -1432,7 +1432,7 @@ class _FitPetHomeState extends State<FitPetHome> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
                 child: Row(children: [
-                  const Expanded(child: Text('ÖNERİLEN PROGRAM', style: TextStyle(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w900, color: Color(0xFF648D78)))),
+                  const Expanded(child: Text('ÖNERİLEN PROGRAM', style: TextStyle(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w900, color: Color(0xFFA78BFA)))),
                   Text('${orderedPrograms.length} seçenek', style: Theme.of(context).textTheme.bodySmall),
                 ]),
               ),
@@ -1447,7 +1447,7 @@ class _FitPetHomeState extends State<FitPetHome> {
                     final workoutCount = program.sessions.where((session) => !session.isRecovery).length;
                     final recoveryCount = program.sessions.length - workoutCount;
                     return Material(
-                      color: isRecommended ? const Color(0xFFEAF2EC) : Theme.of(context).colorScheme.surfaceContainerLow,
+                      color: isRecommended ? const Color(0xFF2A2242) : Theme.of(context).colorScheme.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(20),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(20),
@@ -1459,7 +1459,7 @@ class _FitPetHomeState extends State<FitPetHome> {
                               Container(
                                 width: 38, height: 38,
                                 decoration: BoxDecoration(
-                                  color: isRecommended ? const Color(0xFF648D78) : Theme.of(context).colorScheme.surface,
+                                  color: isRecommended ? const Color(0xFFA78BFA) : Theme.of(context).colorScheme.surface,
                                   borderRadius: BorderRadius.circular(13),
                                 ),
                                 child: Icon(isRecommended ? Icons.stars_rounded : Icons.fitness_center_rounded,
@@ -1470,10 +1470,10 @@ class _FitPetHomeState extends State<FitPetHome> {
                                 Text(program.name, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
                                 if (isRecommended) const Padding(
                                   padding: EdgeInsets.only(top: 4),
-                                  child: Text('PET KOÇUNUN TERCİHİ', style: TextStyle(color: Color(0xFF4D765D), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .7)),
+                                  child: Text('PET KOÇUNUN TERCİHİ', style: TextStyle(color: Color(0xFFA78BFA), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .7)),
                                 ),
                               ])),
-                              const Icon(Icons.arrow_forward_rounded, size: 19, color: Color(0xFF648D78)),
+                              const Icon(Icons.arrow_forward_rounded, size: 19, color: Color(0xFFA78BFA)),
                             ]),
                             const SizedBox(height: 10),
                             Text(program.description, style: Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.35)),
@@ -1487,7 +1487,7 @@ class _FitPetHomeState extends State<FitPetHome> {
                             if (isRecommended) ...[
                               const SizedBox(height: 12),
                               const Text('Bu program hedefin, seviyen ve uygun olduğun günlere göre öne çıkarıldı.',
-                                style: TextStyle(color: Color(0xFF45664F), fontSize: 12, fontWeight: FontWeight.w600)),
+                                style: TextStyle(color: Color(0xFFB49EFF), fontSize: 12, fontWeight: FontWeight.w600)),
                             ],
                           ]),
                         ),
@@ -1675,7 +1675,7 @@ class _FitPetHomeState extends State<FitPetHome> {
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: 14, color: const Color(0xFF648D78)),
+        Icon(icon, size: 14, color: const Color(0xFFA78BFA)),
         const SizedBox(width: 5),
         Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
       ]),
