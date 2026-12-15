@@ -241,7 +241,7 @@ class _FitPetHomeState extends State<FitPetHome> {
             child: Text(reply)),
           const SizedBox(height: 12),
           TextField(controller: controller, textInputAction: TextInputAction.send,
-            onSubmitted: (_) => sendMessage(refresh, dialogContext),
+            onSubmitted: (_) => sendMessage(refresh),
             decoration: const InputDecoration(hintText: 'Ona bir şey söyle...', border: OutlineInputBorder(), prefixIcon: Icon(Icons.chat_bubble_outline_rounded))),
         ])),
         actions: [
