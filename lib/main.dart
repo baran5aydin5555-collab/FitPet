@@ -898,35 +898,185 @@ class _FitPetHomeState extends State<FitPetHome> {
   }
 
   Future<void> _generateWorkoutPlan() async {
-    String focus = 'Tüm vücut';
-    String experience = 'Başlangıç';
-    int duration = 40;
-    final settings = await showDialog<bool>(context: context, builder: (dialogContext) => StatefulBuilder(
-      builder: (context, refresh) => AlertDialog(
-        title: const Text('Akıllı antrenman oluşturucu'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          DropdownButtonFormField<String>(value: focus, decoration: const InputDecoration(labelText: 'Antrenman bölgesi'), items: const [DropdownMenuItem(value: 'Tüm vücut', child: Text('Tüm vücut')), DropdownMenuItem(value: 'Üst vücut', child: Text('Üst vücut')), DropdownMenuItem(value: 'Alt vücut', child: Text('Alt vücut'))], onChanged: (v) => refresh(() => focus = v ?? focus)),
-          const SizedBox(height: 10),
-          DropdownButtonFormField<String>(value: experience, decoration: const InputDecoration(labelText: 'Seviye'), items: const [DropdownMenuItem(value: 'Başlangıç', child: Text('Başlangıç')), DropdownMenuItem(value: 'Orta', child: Text('Orta')), DropdownMenuItem(value: 'İleri', child: Text('İleri'))], onChanged: (v) => refresh(() => experience = v ?? experience)),
-          const SizedBox(height: 10),
-          DropdownButtonFormField<int>(value: duration, decoration: const InputDecoration(labelText: 'Süre'), items: const [DropdownMenuItem(value: 20, child: Text('20 dakika')), DropdownMenuItem(value: 40, child: Text('40 dakika')), DropdownMenuItem(value: 60, child: Text('60 dakika'))], onChanged: (v) => refresh(() => duration = v ?? duration)),
-        ]),
-        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Vazgeç')), FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Programı oluştur'))],
+    int weeklyDays = widget.prefs.getInt('weeklyWorkoutDays') ?? 3;
+    String experience = widget.prefs.getString('trainingExperience') ?? 'Başlangıç';
+    int duration = widget.prefs.getInt('sessionDuration') ?? 40;
+    final settings = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, refresh) => AlertDialog(
+          title: const Text('Sana uygun haftalık program'),
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Hedefin: $_goal', style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 14),
+            DropdownButtonFormField<int>(
+              value: weeklyDays,
+              decoration: const InputDecoration(labelText: 'Haftada kaç gün spor yapabilirsin?'),
+              items: [for (var day = 1; day <= 7; day++) DropdownMenuItem(value: day, child: Text('$day gün'))],
+              onChanged: (value) => refresh(() => weeklyDays = value ?? weeklyDays),
+            ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              value: experience,
+              decoration: const InputDecoration(labelText: 'Antrenman seviyen'),
+              items: const [
+                DropdownMenuItem(value: 'Başlangıç', child: Text('Başlangıç')),
+                DropdownMenuItem(value: 'Orta', child: Text('Orta')),
+                DropdownMenuItem(value: 'İleri', child: Text('İleri')),
+              ],
+              onChanged: (value) => refresh(() => experience = value ?? experience),
+            ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<int>(
+              value: duration,
+              decoration: const InputDecoration(labelText: 'Bir antrenmana ayıracağın süre'),
+              items: const [
+                DropdownMenuItem(value: 20, child: Text('20 dakika')),
+                DropdownMenuItem(value: 40, child: Text('40 dakika')),
+                DropdownMenuItem(value: 60, child: Text('60 dakika')),
+              ],
+              onChanged: (value) => refresh(() => duration = value ?? duration),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Vazgeç')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Programları göster')),
+          ],
+        ),
       ),
-    ));
+    );
     if (settings != true || !mounted) return;
-    final plan = buildWorkoutPlan(focus: focus, durationMinutes: duration, experience: experience);
-    await showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
-      title: const Text('Antrenman planın hazır'),
-      content: SizedBox(width: double.maxFinite, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('$focus • $duration dakika • $experience'),
-        const SizedBox(height: 12),
-        for (final exercise in plan) ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: const Icon(Icons.check_circle_outline_rounded), title: Text(exercise.name), subtitle: Text('${exercise.muscleGroup} • ${exercise.equipment}')),
-        const SizedBox(height: 8),
-        const Text('Bu başlangıç önerisidir. Ağrı veya rahatsızlık hissedersen hareketi bırak ve programı ihtiyacına göre düzenle.', style: TextStyle(fontSize: 12)),
-      ])),
-      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Kapat')), FilledButton(onPressed: () { Navigator.pop(dialogContext); if (plan.isNotEmpty) _addWorkout(initialExercise: plan.first.name); }, child: const Text('İlk hareketi kaydet'))],
-    ));
+
+    await widget.prefs.setInt('weeklyWorkoutDays', weeklyDays);
+    await widget.prefs.setString('trainingExperience', experience);
+    await widget.prefs.setInt('sessionDuration', duration);
+
+    final programs = generateWorkoutPrograms(
+      goal: _goal,
+      daysPerWeek: weeklyDays,
+      durationMinutes: duration,
+      experience: experience,
+    );
+    final selected = await showDialog<WorkoutProgram>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('5 farklı programın hazır'),
+        content: SizedBox(
+          width: double.maxFinite,
+          height: MediaQuery.of(context).size.height * .62,
+          child: ListView.separated(
+            itemCount: programs.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            itemBuilder: (context, index) {
+              final program = programs[index];
+              final workoutCount = program.sessions.where((session) => !session.isRecovery).length;
+              final recoveryCount = program.sessions.length - workoutCount;
+              return Card(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => Navigator.pop(dialogContext, program),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        CircleAvatar(child: Text('${index + 1}')),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(program.name, style: const TextStyle(fontWeight: FontWeight.w800))),
+                        const Icon(Icons.chevron_right_rounded),
+                      ]),
+                      const SizedBox(height: 8),
+                      Text(program.description, style: Theme.of(context).textTheme.bodySmall),
+                      const SizedBox(height: 8),
+                      Wrap(spacing: 6, runSpacing: 6, children: [
+                        Chip(label: Text('${program.daysPerWeek} gün/hafta')),
+                        Chip(label: Text('$workoutCount antrenman')),
+                        if (recoveryCount > 0) Chip(label: Text('$recoveryCount aktif toparlanma')),
+                        Chip(label: Text('${program.durationMinutes} dk')),
+                      ]),
+                    ]),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Daha sonra'))],
+      ),
+    );
+    if (selected == null || !mounted) return;
+
+    final savedProgram = {
+      'id': selected.id,
+      'name': selected.name,
+      'goal': selected.goal,
+      'daysPerWeek': selected.daysPerWeek,
+      'durationMinutes': selected.durationMinutes,
+      'experience': selected.experience,
+      'sets': selected.sets,
+      'reps': selected.reps,
+      'restSeconds': selected.restSeconds,
+      'sessions': selected.sessions.map((session) => {
+        'day': session.day,
+        'title': session.title,
+        'focus': session.focus,
+        'isRecovery': session.isRecovery,
+        'exercises': session.exercises.map((exercise) => exercise.name).toList(),
+      }).toList(),
+    };
+    await widget.prefs.setString('activeWorkoutProgram', jsonEncode(savedProgram));
+    if (!mounted) return;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(selected.name),
+        content: SizedBox(
+          width: double.maxFinite,
+          height: MediaQuery.of(context).size.height * .55,
+          child: ListView(children: [
+            Text('${selected.goal} • Haftada ${selected.daysPerWeek} gün • ${selected.durationMinutes} dakika'),
+            const SizedBox(height: 8),
+            Text('${selected.sets} set • ${selected.reps} tekrar • ${selected.restSeconds} sn dinlenme', style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 12),
+            for (final session in selected.sessions) Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Expanded(child: Text('${session.day} — ${session.title}', style: const TextStyle(fontWeight: FontWeight.w800))),
+                    if (session.isRecovery) const Icon(Icons.self_improvement_rounded, size: 19),
+                  ]),
+                  const SizedBox(height: 6),
+                  if (session.isRecovery)
+                    const Text('20–30 dk rahat yürüyüş ve hafif mobilite. Zorlayıcı tempo yok.')
+                  else
+                    for (final exercise in session.exercises)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 3),
+                        child: Text('• ${exercise.name}  —  ${exercise.muscleGroup}'),
+                      ),
+                ]),
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text('Program öneridir; ağrı, baş dönmesi veya olağandışı rahatsızlıkta egzersizi bırak. Dinlenme günlerini atlama.', style: TextStyle(fontSize: 12)),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Kapat')),
+          FilledButton.icon(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              final firstSession = selected.sessions.firstWhere((session) => !session.isRecovery, orElse: () => selected.sessions.first);
+              if (firstSession.exercises.isNotEmpty) _addWorkout(initialExercise: firstSession.exercises.first.name);
+            },
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: const Text('İlk antrenmana başla'),
+          ),
+        ],
+      ),
+    );
+    if (mounted) _showMessage(context, '${selected.name} programın kaydedildi.');
   }
 
   Future<void> _addWorkout({String initialExercise = ''}) async {
