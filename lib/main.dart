@@ -102,12 +102,17 @@ class _FitPetHomeState extends State<FitPetHome> {
   late String _goal;
   List<Map<String, dynamic>> _workouts = [];
   List<Map<String, dynamic>> _meals = [];
+  double _sleepHours = 0;
+  bool _dailyQuestDone = false;
   late final TextEditingController _petNameController;
 
   @override
   void initState() {
     super.initState();
-    _water = widget.prefs.getInt('water') ?? 0;
+    final today = _todayKey;
+    _water = widget.prefs.getString('waterDate') == today ? (widget.prefs.getInt('water') ?? 0) : 0;
+    _sleepHours = widget.prefs.getString('sleepDate') == today ? (widget.prefs.getDouble('sleepHours') ?? 0) : 0;
+    _dailyQuestDone = widget.prefs.getString('questDate') == today && widget.prefs.getBool('dailyQuestDone') == true;
     _xp = widget.prefs.getInt('xp') ?? 0;
     _pet = widget.prefs.getString('pet') ?? '🐺';
     _petName = widget.prefs.getString('petName') ?? 'Luna';
@@ -145,6 +150,47 @@ class _FitPetHomeState extends State<FitPetHome> {
   Future<void> _setWater(int value) async {
     setState(() => _water = value.clamp(0, 8));
     await widget.prefs.setInt('water', _water);
+    await widget.prefs.setString('waterDate', _todayKey);
+  }
+
+  Future<void> _completeDailyQuest() async {
+    if (_dailyQuestDone) return;
+    setState(() => _dailyQuestDone = true);
+    await widget.prefs.setBool('dailyQuestDone', true);
+    await widget.prefs.setString('questDate', _todayKey);
+    await _addXp(50);
+  }
+
+  Future<void> _logSleep() async {
+    final controller = TextEditingController(text: _sleepHours == 0 ? '8' : _sleepHours.toString());
+    final formKey = GlobalKey<FormState>();
+    final value = await showDialog<double>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Uyku süren'),
+        content: Form(key: formKey, child: TextFormField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(labelText: 'Kaç saat uyudun?', suffixText: 'saat'),
+          validator: (text) {
+            final parsed = double.tryParse((text ?? '').replaceAll(',', '.'));
+            return parsed == null || parsed <= 0 || parsed > 24 ? '1 ile 24 saat arasında gir.' : null;
+          },
+        )),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Vazgeç')),
+          FilledButton(onPressed: () {
+            if (formKey.currentState!.validate()) Navigator.pop(dialogContext, double.parse(controller.text.replaceAll(',', '.')));
+          }, child: const Text('Kaydet')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (value == null || !mounted) return;
+    setState(() => _sleepHours = value);
+    await widget.prefs.setDouble('sleepHours', value);
+    await widget.prefs.setString('sleepDate', _todayKey);
   }
 
   Future<void> _addXp(int value) async {
@@ -307,8 +353,9 @@ class _FitPetHomeState extends State<FitPetHome> {
                 icon: const Icon(Icons.add_circle_rounded, color: Color(0xFFFFB45E)),
               )),
             const Divider(height: 24),
-            _goalRow(context, Icons.bedtime_rounded, 'Uyku', 'Hedef: 8 saat', .72,
-              const Color(0xFFAB91FF)),
+            _goalRow(context, Icons.bedtime_rounded, 'Uyku', _sleepHours == 0 ? 'Henüz kaydedilmedi' : '${_sleepHours.toStringAsFixed(1)} / 8 saat',
+              (_sleepHours / 8).clamp(0.0, 1.0), const Color(0xFFAB91FF),
+              trailing: IconButton(onPressed: _logSleep, icon: const Icon(Icons.add_circle_rounded, color: Color(0xFFAB91FF)))),
           ]),
         )),
         const SizedBox(height: 18),
@@ -348,10 +395,10 @@ class _FitPetHomeState extends State<FitPetHome> {
         const SizedBox(height: 10),
         Card(child: ListTile(
           leading: const CircleAvatar(backgroundColor: Color(0xFF33294F), child: Icon(Icons.directions_walk_rounded, color: Color(0xFFB49AFF))),
-          title: const Text('İlk adımı at', style: TextStyle(fontWeight: FontWeight.bold)),
-          subtitle: const Text('Bugün 20 dakika hareket et ve XP kazan.'),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => setState(() => _tab = 4),
+          title: Text(_dailyQuestDone ? 'Görev tamamlandı!' : 'İlk adımı at', style: const TextStyle(fontWeight: FontWeight.bold)),
+          subtitle: Text(_dailyQuestDone ? 'Harika iş! Bugünkü +50 XP ödülünü aldın.' : 'Bugün 20 dakika hareket et ve 50 XP kazan.'),
+          trailing: Icon(_dailyQuestDone ? Icons.check_circle_rounded : Icons.chevron_right_rounded, color: _dailyQuestDone ? Colors.green : null),
+          onTap: _dailyQuestDone ? null : _completeDailyQuest,
         )),
       ],
     );
@@ -588,13 +635,23 @@ class _FitPetHomeState extends State<FitPetHome> {
               trailing: Text('${meal['calories']} kcal', style: const TextStyle(fontWeight: FontWeight.bold)),
             )),
       ] else if (index == 4) ...[
-        _actionCard(context, Icons.flag_rounded, 'İlk adımı at', '20 dakika hareket et • +50 XP', () => _addXp(50)),
+        _actionCard(context, _dailyQuestDone ? Icons.check_circle_rounded : Icons.flag_rounded, _dailyQuestDone ? 'Günlük görev tamamlandı' : 'İlk adımı at', _dailyQuestDone ? 'Bugünkü ödülünü aldın.' : 'Görevi tamamla ve +50 XP kazan.', _completeDailyQuest),
         _actionCard(context, Icons.water_drop_rounded, 'Su ustası', '8 bardak su iç • ilerleme: $_water/8', () => _setWater(8)),
+        _actionCard(context, Icons.bedtime_rounded, 'Uyku kaydı', _sleepHours == 0 ? 'Uyku süreni kaydet.' : '${_sleepHours.toStringAsFixed(1)} saat kaydedildi.', _logSleep),
       ] else if (index == 5) ...[
         _metric(context, 'Toplam XP', '$_xp', 'Companion deneyimi', Icons.bolt_rounded),
         const SizedBox(height: 12),
+        _metric(context, 'Bu haftaki antrenman', '${_workouts.where((item) => item['dateKey'] != null && DateTime.tryParse(item['dateKey'] as String) != null && DateTime.now().difference(DateTime.parse(item['dateKey'] as String)).inDays < 7).length}', 'Son 7 gün', Icons.fitness_center_rounded),
+        const SizedBox(height: 12),
+        _metric(context, 'Bugünkü kalori', '$_todayCalories kcal', '${_todayMeals.length} öğün', Icons.restaurant_rounded),
+        const SizedBox(height: 12),
         _metric(context, 'Su takibi', '$_water/8', 'Bugün', Icons.water_drop_rounded),
-      ] else ...[
+        const SizedBox(height: 12),
+        _metric(context, 'Uyku', _sleepHours == 0 ? '—' : '${_sleepHours.toStringAsFixed(1)} saat', 'Bugün', Icons.bedtime_rounded),
+      ] else if (index == 6) ...[
+        _actionCard(context, Icons.person_rounded, '$_userName', 'Profil adı', () => _editUserName()),
+        _actionCard(context, Icons.flag_rounded, 'Hedef: $_goal', 'İlk kurulumda seçtiğin hedef', () => _showMessage(context, 'Hedef düzenleme sonraki sürümde genişletilecek.')),
+      ] else if (index == 7) ...[
         _actionCard(context, Icons.person_outline_rounded, 'Profil', 'Kişisel bilgilerin ve hedeflerin.', () => _showMessage(context, 'Profil ekranı hazırlanıyor.')),
         _actionCard(context, Icons.settings_outlined, 'Görünüm', 'Açık ve koyu tema arasında geçiş yap.', () => widget.onThemeChanged(widget.themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark)),
       ],
@@ -718,6 +775,19 @@ class _FitPetHomeState extends State<FitPetHome> {
     if (mounted) _showMessage(context, 'Öğün kaydedildi • +5 XP');
   }
 
+  Future<void> _editUserName() async {
+    final controller = TextEditingController(text: _userName);
+    final value = await showDialog<String>(context: context, builder: (dialogContext) => AlertDialog(
+      title: const Text('Profil adını düzenle'),
+      content: TextField(controller: controller, autofocus: true, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Adın veya takma adın')),
+      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Vazgeç')), FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('Kaydet'))],
+    ));
+    controller.dispose();
+    if (value == null || value.isEmpty || !mounted) return;
+    setState(() => _userName = value);
+    await widget.prefs.setString('userName', value);
+  }
+
   Future<void> _addWorkout() async {
     final exerciseController = TextEditingController();
     final setsController = TextEditingController(text: '3');
@@ -788,6 +858,7 @@ class _FitPetHomeState extends State<FitPetHome> {
     if (result == null || !mounted) return;
     final entry = <String, dynamic>{
       ...result,
+      'dateKey': _todayKey,
       'date': '${DateTime.now().day.toString().padLeft(2, '0')}.${DateTime.now().month.toString().padLeft(2, '0')}.${DateTime.now().year}',
     };
     setState(() => _workouts.add(entry));
