@@ -43,22 +43,150 @@ List<Exercise> searchExercises(String query) {
   ).toList();
 }
 
-List<Exercise> buildWorkoutPlan({
-  required String focus,
+
+class WorkoutSession {
+  const WorkoutSession({
+    required this.day,
+    required this.title,
+    required this.focus,
+    required this.exercises,
+    this.isRecovery = false,
+  });
+  final String day;
+  final String title;
+  final String focus;
+  final List<Exercise> exercises;
+  final bool isRecovery;
+}
+
+class WorkoutProgram {
+  const WorkoutProgram({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.goal,
+    required this.daysPerWeek,
+    required this.durationMinutes,
+    required this.experience,
+    required this.sessions,
+    required this.sets,
+    required this.reps,
+    required this.restSeconds,
+  });
+  final String id;
+  final String name;
+  final String description;
+  final String goal;
+  final int daysPerWeek;
+  final int durationMinutes;
+  final String experience;
+  final List<WorkoutSession> sessions;
+  final int sets;
+  final String reps;
+  final int restSeconds;
+}
+
+const _weekdays = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+
+List<WorkoutProgram> generateWorkoutPrograms({
+  required String goal,
+  required int daysPerWeek,
   required int durationMinutes,
   required String experience,
 }) {
-  final candidates = focus == 'Tüm vücut'
-      ? ['Bacak', 'Göğüs', 'Sırt', 'Omuz', 'Karın']
-      : focus == 'Üst vücut'
-          ? ['Göğüs', 'Sırt', 'Omuz', 'Kol']
-          : ['Bacak', 'Arka bacak', 'Baldır', 'Kalça'];
-  final selected = <Exercise>[];
-  for (final group in candidates) {
-    final match = exerciseCatalog.where((e) => e.muscleGroup == group);
-    if (match.isNotEmpty) selected.add(match.first);
+  final days = daysPerWeek.clamp(1, 7);
+  final isStrength = goal == 'Güç kazanma';
+  final isEndurance = goal == 'Dayanıklılık';
+  final isFatLoss = goal == 'Yağ kaybı';
+  final isWeightGain = goal == 'Kilo alma';
+  final reps = isStrength ? '5–8' : isEndurance ? '12–15' : isFatLoss ? '10–15' : '8–12';
+  final sets = experience == 'Başlangıç' ? 2 : (isStrength ? 4 : 3);
+  final rest = isStrength ? 120 : 75;
+  final templates = <({String name, String description, List<String> focuses})>[
+    (name: 'Dengeli tüm vücut', description: 'Her antrenmanda temel kas gruplarını çalıştıran dengeli yaklaşım.', focuses: ['Tüm vücut A', 'Tüm vücut B', 'Tüm vücut C']),
+    (name: 'Üst / alt vücut', description: 'Üst ve alt vücut günlerini dönüşümlü çalıştırır; toparlanmaya alan bırakır.', focuses: ['Üst vücut', 'Alt vücut']),
+    (name: 'İtme / çekme / bacak', description: 'Göğüs-omuz-triceps, sırt-biceps ve bacak günlerine ayrılır.', focuses: ['İtme', 'Çekme', 'Bacak']),
+    (name: 'Temel hareketler', description: 'Az sayıda temel harekete ve kontrollü ilerlemeye odaklanır.', focuses: ['Temel A', 'Temel B', 'Temel C']),
+    (name: 'Hacim ve kondisyon', description: 'Orta tekrar aralığı, dengeli kuvvet çalışması ve aktif toparlanma içerir.', focuses: ['Karma A', 'Karma B', 'Karma C']),
+  ];
+
+  List<Exercise> exercisesFor(String focus, int variant) {
+    final groups = switch (focus) {
+      'Üst vücut' => ['Göğüs', 'Sırt', 'Omuz', 'Kol'],
+      'Alt vücut' => ['Bacak', 'Arka bacak', 'Baldır'],
+      'İtme' => ['Göğüs', 'Omuz', 'Kol'],
+      'Çekme' => ['Sırt', 'Kol'],
+      'Bacak' => ['Bacak', 'Arka bacak', 'Baldır'],
+      'Temel A' => ['Bacak', 'Göğüs', 'Sırt', 'Karın'],
+      'Temel B' => ['Arka bacak', 'Omuz', 'Kol', 'Karın'],
+      'Temel C' => ['Bacak', 'Göğüs', 'Sırt'],
+      'Karma A' => ['Bacak', 'Göğüs', 'Sırt', 'Karın'],
+      'Karma B' => ['Arka bacak', 'Omuz', 'Kol', 'Karın'],
+      'Karma C' => ['Bacak', 'Sırt', 'Omuz', 'Karın'],
+      'Tüm vücut A' => ['Bacak', 'Göğüs', 'Sırt', 'Karın'],
+      'Tüm vücut B' => ['Arka bacak', 'Omuz', 'Kol', 'Baldır'],
+      _ => ['Bacak', 'Göğüs', 'Sırt', 'Omuz', 'Karın'],
+    };
+    final result = <Exercise>[];
+    for (var index = 0; index < groups.length; index++) {
+      final matches = exerciseCatalog.where((e) => e.muscleGroup == groups[index]).toList();
+      if (matches.isNotEmpty) result.add(matches[(variant + index) % matches.length]);
+    }
+    final limit = durationMinutes <= 20 ? 3 : durationMinutes <= 40 ? 4 : 5;
+    return result.take(limit).toList();
   }
-  final limit = durationMinutes <= 20 ? 3 : durationMinutes <= 40 ? 4 : 5;
-  final experienceLimit = experience == 'Başlangıç' ? 3 : limit;
-  return selected.take(experienceLimit).toList();
+
+  final programs = <WorkoutProgram>[];
+  for (var templateIndex = 0; templateIndex < templates.length; templateIndex++) {
+    final template = templates[templateIndex];
+    final sessions = <WorkoutSession>[];
+    for (var dayIndex = 0; dayIndex < days; dayIndex++) {
+      final weekIndex = (dayIndex * 7 ~/ days).clamp(0, 6);
+      // Five demanding sessions maximum; extra selected days are active recovery.
+      final recovery = days >= 6 && dayIndex >= 5;
+      if (recovery) {
+        sessions.add(WorkoutSession(
+          day: _weekdays[weekIndex],
+          title: 'Aktif toparlanma',
+          focus: 'Hafif yürüyüş ve mobilite',
+          exercises: const [],
+          isRecovery: true,
+        ));
+        continue;
+      }
+      final rotation = template.focuses[dayIndex % template.focuses.length];
+      final focus = isEndurance && templateIndex == 4 ? 'Karma C' : rotation;
+      sessions.add(WorkoutSession(
+        day: _weekdays[weekIndex],
+        title: focus,
+        focus: focus,
+        exercises: exercisesFor(focus, templateIndex + dayIndex),
+      ));
+    }
+    final goalNote = isFatLoss
+        ? 'Yağ kaybı hedefini desteklemek için kuvvet çalışmasını sürdürülebilir hareketlilikle birleştirir.'
+        : isWeightGain
+            ? 'Kas ve kilo artışı hedefinde düzenli kuvvet çalışması ve yeterli toparlanmayı destekler.'
+            : isEndurance
+                ? 'Dayanıklılık hedefi için kontrollü tempo ve daha yüksek tekrar aralığı kullanır.'
+                : isStrength
+                    ? 'Temel hareketlerde kontrollü yük artışı ve daha uzun dinlenme araları hedefler.'
+                    : goal == 'Kas geliştirme'
+                        ? 'Kas gelişimi için dengeli hacim ve kas grubu dağılımı sunar.'
+                        : 'Genel kondisyonu ve sürdürülebilir egzersiz alışkanlığını destekler.';
+    programs.add(WorkoutProgram(
+      id: 'goal_${templateIndex}_${days}_${durationMinutes}',
+      name: template.name,
+      description: '$goalNote ${template.description}',
+      goal: goal,
+      daysPerWeek: days,
+      durationMinutes: durationMinutes,
+      experience: experience,
+      sessions: sessions,
+      sets: sets,
+      reps: reps,
+      restSeconds: rest,
+    ));
+  }
+  return programs;
 }
