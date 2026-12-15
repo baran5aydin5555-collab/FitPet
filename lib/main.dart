@@ -912,74 +912,123 @@ class _FitPetHomeState extends State<FitPetHome> {
           ),
         ]))),
       ] else if (index == 2) ...[
-        Card(child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(child: Text('Antrenman günlüğün', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold))),
-              CircleAvatar(child: Text('${_workouts.length}')),
-            ]),
-            const SizedBox(height: 6),
-            Text('Yaptığın egzersizleri, setleri, tekrarları ve ağırlıkları kaydet.'),
-            const SizedBox(height: 16),
-            SizedBox(width: double.infinity, child: FilledButton.icon(
-              onPressed: _generateWorkoutPlan,
-              icon: const Icon(Icons.auto_awesome_rounded),
-              label: const Text('Akıllı program oluştur'),
-            )),
-            const SizedBox(height: 8),
-            SizedBox(width: double.infinity, child: OutlinedButton.icon(
-              onPressed: _browseExercises,
-              icon: const Icon(Icons.menu_book_rounded),
-              label: const Text('Egzersiz kütüphanesi'),
-            )),
-            const SizedBox(height: 8),
-            SizedBox(width: double.infinity, child: TextButton.icon(
-              onPressed: _addWorkout,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Serbest antrenman kaydet'),
-            )),
-          ]),
-        )),
-        const SizedBox(height: 14),
-        if (_personalRecords.isNotEmpty) ...[
-          Text('Kişisel rekorların', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          Card(child: Column(children: [
-            for (final record in _personalRecords.take(5))
-              ListTile(
-                dense: true,
-                leading: const Icon(Icons.emoji_events_rounded),
-                title: Text(record['exercise'] as String, style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text('En yüksek ağırlık: ${(record['weight'] as double).toStringAsFixed(1)} kg'),
-                trailing: Text('${record['reps']} tekrar'),
+        // Sade antrenman ana ekranı: önce ana eylem, ayrıntılar isteğe bağlı.
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFEAF3EC), Color(0xFFF8FBF8)],
               ),
-          ])),
-          const SizedBox(height: 14),
-        ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Container(
+                    width: 44, height: 44,
+                    decoration: BoxDecoration(color: const Color(0xFFD7E8DA), borderRadius: BorderRadius.circular(14)),
+                    child: const Icon(Icons.fitness_center_rounded, color: Color(0xFF426B52)),
+                  ),
+                  const Spacer(),
+                  Text('${_workouts.length} kayıt', style: const TextStyle(color: Color(0xFF587563), fontWeight: FontWeight.w700)),
+                ]),
+                const SizedBox(height: 18),
+                const Text('Bugün kendin için\nbir adım at.', style: TextStyle(fontSize: 23, height: 1.15, fontWeight: FontWeight.w900, color: Color(0xFF263B2D))),
+                const SizedBox(height: 7),
+                const Text('Planını oluştur, gerisini FitPet ile birlikte hallet.', style: TextStyle(color: Color(0xFF607568))),
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: _generateWorkoutPlan,
+                    icon: const Icon(Icons.auto_awesome_rounded),
+                    label: const Text('Bana program hazırla'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF648D78),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 15),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(children: [
+          Expanded(child: _simpleWorkoutAction(
+            context, Icons.menu_book_rounded, 'Hareket keşfet', _browseExercises,
+          )),
+          const SizedBox(width: 10),
+          Expanded(child: _simpleWorkoutAction(
+            context, Icons.add_circle_outline_rounded, 'Kayıt ekle', _addWorkout,
+          )),
+        ]),
+        const SizedBox(height: 22),
+        Row(children: [
+          Expanded(child: Text('Antrenman geçmişin', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+          Text('${_workouts.length} toplam', style: Theme.of(context).textTheme.bodySmall),
+        ]),
+        const SizedBox(height: 8),
         if (_workouts.isEmpty)
-          const Card(child: Padding(
-            padding: EdgeInsets.all(22),
-            child: Column(children: [
-              Icon(Icons.fitness_center_rounded, size: 38),
-              SizedBox(height: 10),
-              Text('Henüz kayıt yok', style: TextStyle(fontWeight: FontWeight.bold)),
-              SizedBox(height: 4),
-              Text('İlk antrenmanını kaydettiğinde burada görünecek.'),
+          Card(child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Row(children: [
+              const Icon(Icons.event_note_rounded, size: 30, color: Color(0xFF648D78)),
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('Henüz antrenman yok', style: TextStyle(fontWeight: FontWeight.w800)),
+                const SizedBox(height: 3),
+                Text('İlk kaydını eklediğinde burada görünecek.', style: Theme.of(context).textTheme.bodySmall),
+              ])),
             ]),
           ))
-        else ...[
-          Text('Son kayıtların', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+        else
+          Card(child: Column(children: [
+            for (final workout in _workouts.reversed.take(3))
+              ListTile(
+                leading: const CircleAvatar(child: Icon(Icons.fitness_center_rounded)),
+                title: Text(workout['exercise'] as String, style: const TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text('${workout['sets']} set × ${workout['reps']} tekrar • ${workout['weight']} kg'),
+                trailing: Text(workout['date'] as String, style: Theme.of(context).textTheme.bodySmall),
+              ),
+            if (_workouts.length > 3)
+              ExpansionTile(
+                title: Text('Tüm kayıtları gör (${_workouts.length - 3} daha)'),
+                children: [
+                  for (final workout in _workouts.reversed.skip(3))
+                    ListTile(
+                      dense: true,
+                      title: Text(workout['exercise'] as String),
+                      subtitle: Text('${workout['sets']} set × ${workout['reps']} tekrar • ${workout['weight']} kg'),
+                      trailing: Text(workout['date'] as String, style: Theme.of(context).textTheme.bodySmall),
+                    ),
+                ],
+              ),
+          ])),
+        if (_personalRecords.isNotEmpty) ...[
           const SizedBox(height: 8),
-          for (final workout in _workouts.reversed)
-            Card(child: ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.fitness_center_rounded)),
-              title: Text(workout['exercise'] as String, style: const TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: Text('${workout['sets']} set × ${workout['reps']} tekrar • ${workout['weight']} kg'),
-              trailing: Text(workout['date'] as String, style: Theme.of(context).textTheme.bodySmall),
-            )),
+          Card(child: ExpansionTile(
+            leading: const Icon(Icons.emoji_events_rounded),
+            title: const Text('Kişisel rekorlar', style: TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: Text('${_personalRecords.length} hareket kaydı'),
+            children: [
+              for (final record in _personalRecords.take(10))
+                ListTile(
+                  dense: true,
+                  title: Text(record['exercise'] as String),
+                  subtitle: Text('En yüksek ağırlık: ${(record['weight'] as double).toStringAsFixed(1)} kg'),
+                  trailing: Text('${record['reps']} tekrar'),
+                ),
+            ],
+          )),
         ],
-      ] else if (index == 3) ...[
+            ] else if (index == 3) ...[
         Card(child: Padding(
           padding: const EdgeInsets.all(18),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1503,6 +1552,23 @@ class _FitPetHomeState extends State<FitPetHome> {
     await widget.prefs.setString('workouts', jsonEncode(_workouts));
     await _addXp(20);
     if (mounted) _showMessage(context, 'Antrenman kaydedildi • +20 XP');
+  }
+
+  Widget _simpleWorkoutAction(BuildContext context, IconData icon, String label, VoidCallback onTap) {
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+          child: Column(children: [
+            Icon(icon, color: Theme.of(context).colorScheme.primary, size: 25),
+            const SizedBox(height: 8),
+            Text(label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      ),
+    );
   }
 
   Widget _actionCard(BuildContext context, IconData icon, String title, String subtitle, VoidCallback onTap) {
