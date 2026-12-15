@@ -151,6 +151,13 @@ class _FitPetHomeState extends State<FitPetHome> {
     );
   }
 
+  String _todayLabel() {
+    const days = ['PAZARTESİ', 'SALI', 'ÇARŞAMBA', 'PERŞEMBE', 'CUMA', 'CUMARTESİ', 'PAZAR'];
+    const months = ['OCAK', 'ŞUBAT', 'MART', 'NİSAN', 'MAYIS', 'HAZİRAN', 'TEMMUZ', 'AĞUSTOS', 'EYLÜL', 'EKİM', 'KASIM', 'ARALIK'];
+    final now = DateTime.now();
+    return '${days[now.weekday - 1]}, ${now.day} ${months[now.month - 1]}';
+  }
+
   static const _icons = [
     Icons.grid_view_rounded, Icons.pets_rounded, Icons.fitness_center_rounded,
     Icons.restaurant_rounded, Icons.flag_rounded, Icons.insights_rounded,
@@ -162,7 +169,7 @@ class _FitPetHomeState extends State<FitPetHome> {
       children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('PAZARTESİ, 15 ARALIK', style: TextStyle(
+            Text(_todayLabel(), style: TextStyle(
               color: Theme.of(context).colorScheme.primary,
               fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2,
             )),
