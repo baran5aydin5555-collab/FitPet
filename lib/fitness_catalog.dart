@@ -107,15 +107,24 @@ class WorkoutProgram {
   final int restSeconds;
 }
 
-const _weekdays = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
-
 List<WorkoutProgram> generateWorkoutPrograms({
   required String goal,
   required int daysPerWeek,
   required int durationMinutes,
   required String experience,
+  List<String>? trainingDays,
 }) {
-  final days = daysPerWeek.clamp(1, 7);
+  final orderedWeekdays = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+  final selectedDays = trainingDays == null || trainingDays.isEmpty
+      ? orderedWeekdays.where((_,) => false).toList()
+      : orderedWeekdays.where((day) => trainingDays.contains(day)).toList();
+  if (selectedDays.isEmpty) {
+    final fallbackCount = daysPerWeek.clamp(1, 7);
+    for (var index = 0; index < fallbackCount; index++) {
+      selectedDays.add(orderedWeekdays[(index * 7 ~/ fallbackCount)]);
+    }
+  }
+  final days = selectedDays.length;
   final isStrength = goal == 'Güç kazanma';
   final isEndurance = goal == 'Dayanıklılık';
   final isFatLoss = goal == 'Yağ kaybı';
@@ -162,12 +171,12 @@ List<WorkoutProgram> generateWorkoutPrograms({
     final template = templates[templateIndex];
     final sessions = <WorkoutSession>[];
     for (var dayIndex = 0; dayIndex < days; dayIndex++) {
-      final weekIndex = (dayIndex * 7 ~/ days).clamp(0, 6);
-      // Five demanding sessions maximum; extra selected days are active recovery.
+      final selectedDay = selectedDays[dayIndex];
+      // Five demanding sessions maximum; additional selected gym days become recovery sessions.
       final recovery = days >= 6 && dayIndex >= 5;
       if (recovery) {
         sessions.add(WorkoutSession(
-          day: _weekdays[weekIndex],
+          day: selectedDay,
           title: 'Aktif toparlanma',
           focus: 'Hafif yürüyüş ve mobilite',
           exercises: const [],
@@ -178,7 +187,7 @@ List<WorkoutProgram> generateWorkoutPrograms({
       final rotation = template.focuses[dayIndex % template.focuses.length];
       final focus = isEndurance && templateIndex == 4 ? 'Karma C' : rotation;
       sessions.add(WorkoutSession(
-        day: _weekdays[weekIndex],
+        day: selectedDay,
         title: focus,
         focus: focus,
         exercises: exercisesFor(focus, templateIndex + dayIndex),
