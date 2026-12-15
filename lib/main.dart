@@ -1,0 +1,434 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(const FitPetApp());
+
+class FitPetApp extends StatefulWidget {
+  const FitPetApp({super.key});
+
+  @override
+  State<FitPetApp> createState() => _FitPetAppState();
+}
+
+class _FitPetAppState extends State<FitPetApp> {
+  ThemeMode _mode = ThemeMode.dark;
+
+  @override
+  Widget build(BuildContext context) {
+    const seed = Color(0xFF9B7BFF);
+    return MaterialApp(
+      title: 'FitPet',
+      debugShowCheckedModeBanner: false,
+      themeMode: _mode,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.light),
+        useMaterial3: true,
+        scaffoldBackgroundColor: const Color(0xFFF6F4FC),
+      ),
+      darkTheme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: seed,
+          brightness: Brightness.dark,
+          surface: const Color(0xFF171522),
+        ),
+        useMaterial3: true,
+        scaffoldBackgroundColor: const Color(0xFF100F18),
+        cardTheme: const CardThemeData(
+          color: Color(0xFF1B1927),
+          elevation: 0,
+          margin: EdgeInsets.zero,
+        ),
+      ),
+      home: FitPetHome(
+        onThemeChanged: (mode) => setState(() => _mode = mode),
+        themeMode: _mode,
+      ),
+    );
+  }
+}
+
+class FitPetHome extends StatefulWidget {
+  const FitPetHome({super.key, required this.onThemeChanged, required this.themeMode});
+  final ValueChanged<ThemeMode> onThemeChanged;
+  final ThemeMode themeMode;
+
+  @override
+  State<FitPetHome> createState() => _FitPetHomeState();
+}
+
+class _FitPetHomeState extends State<FitPetHome> {
+  int _tab = 0;
+  int _water = 3;
+  int _xp = 240;
+  String _pet = '🐺';
+  String _petName = 'Luna';
+
+  final _pages = const [
+    'Ana Sayfa', 'Companion', 'Antrenman', 'Beslenme', 'Görevler', 'İstatistikler'
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Scaffold(
+      appBar: AppBar(
+        titleSpacing: 20,
+        title: Row(children: [
+          Container(
+            width: 34, height: 34,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xFFB49AFF), Color(0xFF7554D9)]),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: const Icon(Icons.pets_rounded, color: Colors.white, size: 20),
+          ),
+          const SizedBox(width: 10),
+          const Text('FitPet', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -.5)),
+        ]),
+        actions: [
+          IconButton(
+            tooltip: 'Tema',
+            onPressed: () => widget.onThemeChanged(
+              widget.themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark,
+            ),
+            icon: Icon(dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      drawer: NavigationDrawer(
+        selectedIndex: _tab,
+        onDestinationSelected: (i) {
+          Navigator.pop(context);
+          setState(() => _tab = i);
+        },
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 18, 24, 22),
+            child: Row(children: [
+              CircleAvatar(
+                radius: 25,
+                backgroundColor: const Color(0xFF30264B),
+                child: Text(_pet, style: const TextStyle(fontSize: 28)),
+              ),
+              const SizedBox(width: 12),
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(_petName, style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text('Seviye 4 • $_xp XP', style: Theme.of(context).textTheme.bodySmall),
+              ]),
+            ]),
+          ),
+          const Divider(indent: 18, endIndent: 18),
+          for (var i = 0; i < _pages.length; i++)
+            NavigationDrawerDestination(
+              icon: Icon(_icons[i]),
+              label: Text(_pages[i]),
+            ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(28, 20, 20, 8),
+            child: Text('HESAP', style: TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.bold)),
+          ),
+          const NavigationDrawerDestination(
+            icon: Icon(Icons.person_outline_rounded), label: Text('Profil'),
+          ),
+          const NavigationDrawerDestination(
+            icon: Icon(Icons.settings_outlined), label: Text('Ayarlar'),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: _tab == 0 ? _dashboard(context) : _section(context, _tab),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tab > 3 ? 0 : _tab,
+        onDestinationSelected: (i) => setState(() => _tab = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.grid_view_rounded), label: 'Bugün'),
+          NavigationDestination(icon: Icon(Icons.pets_rounded), label: 'Pet'),
+          NavigationDestination(icon: Icon(Icons.fitness_center_rounded), label: 'Fitness'),
+          NavigationDestination(icon: Icon(Icons.restaurant_rounded), label: 'Beslenme'),
+        ],
+      ),
+    );
+  }
+
+  static const _icons = [
+    Icons.grid_view_rounded, Icons.pets_rounded, Icons.fitness_center_rounded,
+    Icons.restaurant_rounded, Icons.flag_rounded, Icons.insights_rounded,
+  ];
+
+  Widget _dashboard(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+      children: [
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('PAZARTESİ, 15 ARALIK', style: TextStyle(
+              color: Theme.of(context).colorScheme.primary,
+              fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.2,
+            )),
+            const SizedBox(height: 5),
+            Text('Bugün harika\\nbir gün olacak.', style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w800, height: 1.12, letterSpacing: -.8,
+            )),
+          ]),
+          const CircleAvatar(radius: 22, child: Icon(Icons.person_rounded)),
+        ]),
+        const SizedBox(height: 20),
+        _petCard(context),
+        const SizedBox(height: 18),
+        Row(children: [
+          Expanded(child: _metric(context, 'Antrenman', '0', 'Bu hafta', Icons.fitness_center_rounded)),
+          const SizedBox(width: 12),
+          Expanded(child: _metric(context, 'Günlük XP', '$_xp', 'Seviye 4', Icons.bolt_rounded)),
+        ]),
+        const SizedBox(height: 18),
+        _sectionHeader(context, 'Günlük hedefler', 'Hepsini gör'),
+        const SizedBox(height: 10),
+        Card(child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(children: [
+            _goalRow(context, Icons.water_drop_rounded, 'Su tüketimi', '$_water / 8 bardak',
+              _water / 8, const Color(0xFF63B8F5),
+              trailing: IconButton(
+                onPressed: () => setState(() => _water = (_water + 1).clamp(0, 8)),
+                icon: const Icon(Icons.add_circle_rounded, color: Color(0xFF63B8F5)),
+              ),
+            ),
+            const Divider(height: 24),
+            _goalRow(context, Icons.restaurant_rounded, 'Beslenme', 'Günlüğünü tamamla', .35,
+              const Color(0xFFFFB45E)),
+            const Divider(height: 24),
+            _goalRow(context, Icons.bedtime_rounded, 'Uyku', 'Hedef: 8 saat', .72,
+              const Color(0xFFAB91FF)),
+          ]),
+        )),
+        const SizedBox(height: 18),
+        _sectionHeader(context, 'Bu haftaki hareketin', 'Detaylar'),
+        const SizedBox(height: 10),
+        Card(child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Aktif günler', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 16),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              for (final day in ['P', 'S', 'Ç', 'P', 'C', 'C', 'P'])
+                Column(children: [
+                  Container(
+                    width: 32, height: 54,
+                    decoration: BoxDecoration(
+                      color: day == 'P' ? Theme.of(context).colorScheme.primary.withValues(alpha: .18) : Theme.of(context).colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    alignment: Alignment.bottomCenter,
+                    child: Container(
+                      height: day == 'P' ? 28 : 8, width: 32,
+                      decoration: BoxDecoration(
+                        color: day == 'P' ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  Text(day, style: Theme.of(context).textTheme.labelSmall),
+                ]),
+            ]),
+          ]),
+        )),
+        const SizedBox(height: 18),
+        _sectionHeader(context, 'Bugünün görevi', 'Görevler'),
+        const SizedBox(height: 10),
+        Card(child: ListTile(
+          leading: const CircleAvatar(backgroundColor: Color(0xFF33294F), child: Icon(Icons.directions_walk_rounded, color: Color(0xFFB49AFF))),
+          title: const Text('İlk adımı at', style: TextStyle(fontWeight: FontWeight.bold)),
+          subtitle: const Text('Bugün 20 dakika hareket et ve XP kazan.'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => setState(() => _tab = 4),
+        )),
+      ],
+    );
+  }
+
+  Widget _petCard(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          colors: [Color(0xFF342653), Color(0xFF1D1A2C), Color(0xFF171925)],
+        ),
+        border: Border.all(color: const Color(0xFF9B7BFF).withValues(alpha: .22)),
+      ),
+      child: Column(children: [
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          const Text('COMPANION STÜDYOSU', style: TextStyle(color: Color(0xFFC9B9FF), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: .09), borderRadius: BorderRadius.circular(20)),
+            child: const Text('● Mutlu', style: TextStyle(color: Color(0xFF9DE6B1), fontSize: 11)),
+          ),
+        ]),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 142,
+          child: Stack(alignment: Alignment.center, children: [
+            Container(
+              width: 142, height: 142,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [const Color(0xFF9B7BFF).withValues(alpha: .27), Colors.transparent]),
+              ),
+            ),
+            Text(_pet, style: const TextStyle(fontSize: 92)),
+            Positioned(bottom: 4, child: Container(
+              width: 100, height: 13,
+              decoration: BoxDecoration(color: Colors.black.withValues(alpha: .22), borderRadius: BorderRadius.circular(100)),
+            )),
+          ]),
+        ),
+        Text(_petName, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white)),
+        const SizedBox(height: 3),
+        const Text('Senin gelişimin, onun macerası.', style: TextStyle(color: Color(0xFFC4BED2), fontSize: 12)),
+        const SizedBox(height: 14),
+        Row(children: [
+          const Icon(Icons.favorite_rounded, color: Color(0xFFFF8FAE), size: 16),
+          const SizedBox(width: 6),
+          const Text('Bağ seviyesi 4', style: TextStyle(color: Colors.white, fontSize: 11)),
+          const Spacer(),
+          Text('$_xp / 300 XP', style: const TextStyle(color: Colors.white, fontSize: 11)),
+        ]),
+        const SizedBox(height: 7),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: LinearProgressIndicator(value: _xp / 300, minHeight: 6, backgroundColor: Colors.white12,
+            valueColor: const AlwaysStoppedAnimation(Color(0xFFB49AFF))),
+        ),
+        const SizedBox(height: 14),
+        Row(children: [
+          Expanded(child: OutlinedButton.icon(
+            onPressed: () => setState(() => _xp = (_xp + 10).clamp(0, 300)),
+            icon: const Icon(Icons.favorite_border_rounded, size: 17),
+            label: const Text('Sev'),
+            style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white24)),
+          )),
+          const SizedBox(width: 10),
+          Expanded(child: FilledButton.icon(
+            onPressed: () => setState(() => _tab = 1),
+            icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
+            label: const Text('Sohbet et'),
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFF8C6BE8), foregroundColor: Colors.white),
+          )),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _metric(BuildContext context, String title, String value, String subtitle, IconData icon) {
+    return Card(child: Padding(
+      padding: const EdgeInsets.all(15),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, color: Theme.of(context).colorScheme.primary),
+        const SizedBox(height: 12),
+        Text(value, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+        const SizedBox(height: 2),
+        Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+      ]),
+    ));
+  }
+
+  Widget _sectionHeader(BuildContext context, String title, String action) => Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.4)),
+      TextButton(onPressed: () => setState(() => _tab = action == 'Görevler' ? 4 : 5), child: Text(action)),
+    ],
+  );
+
+  Widget _goalRow(BuildContext context, IconData icon, String title, String detail, double progress, Color color, {Widget? trailing}) {
+    return Row(children: [
+      Container(width: 40, height: 40, decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: BorderRadius.circular(13)),
+        child: Icon(icon, color: color, size: 21)),
+      const SizedBox(width: 12),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 5),
+        ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(
+          value: progress.clamp(0, 1), minHeight: 5,
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+          valueColor: AlwaysStoppedAnimation(color),
+        )),
+      ])),
+      const SizedBox(width: 8),
+      Text(detail, style: Theme.of(context).textTheme.bodySmall),
+      if (trailing != null) trailing,
+    ]);
+  }
+
+  Widget _section(BuildContext context, int index) {
+    final title = index < _pages.length ? _pages[index] : 'FitPet';
+    final details = <int, String>{
+      1: 'Companion dostunu seç, tanı ve birlikte gelişin.',
+      2: 'Antrenmanlarını planla, setlerini ve gelişimini takip et.',
+      3: 'Kalori ve makro hedeflerini günlük olarak kaydet.',
+      4: 'Küçük görevleri tamamla, XP ve rozetler kazan.',
+      5: 'Alışkanlıklarını ve ilerlemeni tek yerde incele.',
+    };
+    return ListView(padding: const EdgeInsets.all(20), children: [
+      Text(title, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 8),
+      Text(details[index] ?? 'FitPet hesabın ve kişisel ayarların.'),
+      const SizedBox(height: 22),
+      if (index == 1) ...[
+        Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(children: [
+          Text(_pet, style: const TextStyle(fontSize: 88)),
+          Text(_petName, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          const Text('Birlikte her gün biraz daha güçleniyoruz.'),
+          const SizedBox(height: 18),
+          Wrap(spacing: 10, children: [
+            for (final p in ['🐺', '🦊', '🐱', '🐶', '🐼', '🐰'])
+              ChoiceChip(label: Text(p, style: const TextStyle(fontSize: 24)), selected: _pet == p,
+                onSelected: (_) => setState(() => _pet = p)),
+          ]),
+          const SizedBox(height: 12),
+          TextField(
+            decoration: const InputDecoration(labelText: 'Companion adı', border: OutlineInputBorder()),
+            controller: TextEditingController(text: _petName),
+            onChanged: (v) => _petName = v,
+          ),
+        ]))),
+      ] else if (index == 2) ...[
+        _actionCard(context, Icons.play_circle_fill_rounded, 'Antrenmana başla', 'Yeni bir antrenman kaydı oluştur.', () => _showMessage(context, 'Antrenman kayıt modülü sıradaki geliştirme aşamasında.')),
+        _actionCard(context, Icons.library_books_rounded, 'Program kütüphanesi', 'Hedefine uygun hazır programları keşfet.', () => _showMessage(context, 'Program kütüphanesi hazırlanıyor.')),
+      ] else if (index == 3) ...[
+        _actionCard(context, Icons.add_circle_rounded, 'Öğün ekle', 'Yediklerini günlük beslenme günlüğüne kaydet.', () => _showMessage(context, 'Beslenme günlüğü sıradaki geliştirme aşamasında.')),
+        _actionCard(context, Icons.pie_chart_rounded, 'Makro hedeflerin', 'Kalori, protein, karbonhidrat ve yağ takibi.', () => _showMessage(context, 'Makro hedefleri yakında.')),
+      ] else if (index == 4) ...[
+        _actionCard(context, Icons.flag_rounded, 'İlk adımı at', '20 dakika hareket et • +50 XP', () => setState(() => _xp = (_xp + 50).clamp(0, 300))),
+        _actionCard(context, Icons.water_drop_rounded, 'Su ustası', '8 bardak su iç • ilerleme: $_water/8', () => setState(() => _water = 8)),
+      ] else if (index == 5) ...[
+        _metric(context, 'Toplam XP', '$_xp', 'Companion deneyimi', Icons.bolt_rounded),
+        const SizedBox(height: 12),
+        _metric(context, 'Su takibi', '$_water/8', 'Bugün', Icons.water_drop_rounded),
+      ] else ...[
+        _actionCard(context, Icons.person_outline_rounded, 'Profil', 'Kişisel bilgilerin ve hedeflerin.', () => _showMessage(context, 'Profil ekranı hazırlanıyor.')),
+        _actionCard(context, Icons.settings_outlined, 'Görünüm', 'Açık ve koyu tema arasında geçiş yap.', () => widget.onThemeChanged(widget.themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark)),
+      ],
+    ]);
+  }
+
+  Widget _actionCard(BuildContext context, IconData icon, String title, String subtitle, VoidCallback onTap) {
+    return Card(child: ListTile(
+      leading: Icon(icon, color: Theme.of(context).colorScheme.primary, size: 28),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+      subtitle: Text(subtitle),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: onTap,
+    ));
+  }
+
+  void _showMessage(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+}
