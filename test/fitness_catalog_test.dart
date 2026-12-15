@@ -58,4 +58,31 @@ void main() {
     expect(endurance.reps, '12–15');
     expect(strength.restSeconds, greaterThan(endurance.restSeconds));
   });
+
+  test('workout sessions use exactly the weekdays selected by the user', () {
+    const selectedDays = ['Salı', 'Perşembe', 'Cumartesi'];
+    final programs = generateWorkoutPrograms(
+      goal: 'Kas geliştirme',
+      daysPerWeek: selectedDays.length,
+      trainingDays: selectedDays,
+      durationMinutes: 40,
+      experience: 'Orta',
+    );
+    for (final program in programs) {
+      expect(program.sessions.map((session) => session.day).toList(), selectedDays);
+    }
+  });
+
+  test('selected weekdays are ordered by the calendar, not tap order', () {
+    final program = generateWorkoutPrograms(
+      goal: 'Güç kazanma',
+      daysPerWeek: 3,
+      trainingDays: ['Cumartesi', 'Pazartesi', 'Perşembe'],
+      durationMinutes: 40,
+      experience: 'Orta',
+    ).first;
+    expect(program.sessions.map((session) => session.day).toList(),
+        ['Pazartesi', 'Perşembe', 'Cumartesi']);
+  });
+
 }
