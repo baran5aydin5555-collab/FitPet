@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'onboarding.dart';
@@ -99,6 +100,7 @@ class _FitPetHomeState extends State<FitPetHome> {
   late String _petName;
   late String _userName;
   late String _goal;
+  List<Map<String, dynamic>> _workouts = [];
   late final TextEditingController _petNameController;
 
   @override
@@ -110,6 +112,16 @@ class _FitPetHomeState extends State<FitPetHome> {
     _petName = widget.prefs.getString('petName') ?? 'Luna';
     _userName = widget.prefs.getString('userName') ?? 'Dostum';
     _goal = widget.prefs.getString('goal') ?? 'Formda kalma';
+    final savedWorkouts = widget.prefs.getString('workouts');
+    if (savedWorkouts != null) {
+      try {
+        _workouts = (jsonDecode(savedWorkouts) as List)
+            .map((item) => Map<String, dynamic>.from(item as Map))
+            .toList();
+      } catch (_) {
+        _workouts = [];
+      }
+    }
     _petNameController = TextEditingController(text: _petName);
   }
 
@@ -481,8 +493,46 @@ class _FitPetHomeState extends State<FitPetHome> {
           ),
         ]))),
       ] else if (index == 2) ...[
-        _actionCard(context, Icons.play_circle_fill_rounded, 'Antrenmana başla', 'Yeni bir antrenman kaydı oluştur.', () => _showMessage(context, 'Antrenman kayıt modülü sıradaki geliştirme aşamasında.')),
-        _actionCard(context, Icons.library_books_rounded, 'Program kütüphanesi', 'Hedefine uygun hazır programları keşfet.', () => _showMessage(context, 'Program kütüphanesi hazırlanıyor.')),
+        Card(child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(child: Text('Antrenman günlüğün', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold))),
+              CircleAvatar(child: Text('${_workouts.length}')),
+            ]),
+            const SizedBox(height: 6),
+            Text('Yaptığın egzersizleri, setleri, tekrarları ve ağırlıkları kaydet.'),
+            const SizedBox(height: 16),
+            SizedBox(width: double.infinity, child: FilledButton.icon(
+              onPressed: _addWorkout,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Antrenman kaydet'),
+            )),
+          ]),
+        )),
+        const SizedBox(height: 14),
+        if (_workouts.isEmpty)
+          const Card(child: Padding(
+            padding: EdgeInsets.all(22),
+            child: Column(children: [
+              Icon(Icons.fitness_center_rounded, size: 38),
+              SizedBox(height: 10),
+              Text('Henüz kayıt yok', style: TextStyle(fontWeight: FontWeight.bold)),
+              SizedBox(height: 4),
+              Text('İlk antrenmanını kaydettiğinde burada görünecek.'),
+            ]),
+          ))
+        else ...[
+          Text('Son kayıtların', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          for (final workout in _workouts.reversed)
+            Card(child: ListTile(
+              leading: const CircleAvatar(child: Icon(Icons.fitness_center_rounded)),
+              title: Text(workout['exercise'] as String, style: const TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text('${workout['sets']} set × ${workout['reps']} tekrar • ${workout['weight']} kg'),
+              trailing: Text(workout['date'] as String, style: Theme.of(context).textTheme.bodySmall),
+            )),
+        ],
       ] else if (index == 3) ...[
         _actionCard(context, Icons.add_circle_rounded, 'Öğün ekle', 'Yediklerini günlük beslenme günlüğüne kaydet.', () => _showMessage(context, 'Beslenme günlüğü sıradaki geliştirme aşamasında.')),
         _actionCard(context, Icons.pie_chart_rounded, 'Makro hedeflerin', 'Kalori, protein, karbonhidrat ve yağ takibi.', () => _showMessage(context, 'Makro hedefleri yakında.')),
@@ -498,6 +548,84 @@ class _FitPetHomeState extends State<FitPetHome> {
         _actionCard(context, Icons.settings_outlined, 'Görünüm', 'Açık ve koyu tema arasında geçiş yap.', () => widget.onThemeChanged(widget.themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark)),
       ],
     ]);
+  }
+
+  Future<void> _addWorkout() async {
+    final exerciseController = TextEditingController();
+    final setsController = TextEditingController(text: '3');
+    final repsController = TextEditingController(text: '10');
+    final weightController = TextEditingController(text: '0');
+    final formKey = GlobalKey<FormState>();
+
+    final result = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Antrenman kaydı'),
+        content: Form(
+          key: formKey,
+          child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextFormField(
+              controller: exerciseController,
+              autofocus: true,
+              decoration: const InputDecoration(labelText: 'Egzersiz adı', hintText: 'Örn. Squat'),
+              validator: (value) => value == null || value.trim().isEmpty ? 'Egzersiz adını yaz.' : null,
+            ),
+            const SizedBox(height: 8),
+            TextFormField(
+              controller: setsController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Set sayısı'),
+              validator: (value) => (int.tryParse(value ?? '') ?? 0) < 1 ? 'En az 1 set gir.' : null,
+            ),
+            const SizedBox(height: 8),
+            TextFormField(
+              controller: repsController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Tekrar sayısı'),
+              validator: (value) => (int.tryParse(value ?? '') ?? 0) < 1 ? 'En az 1 tekrar gir.' : null,
+            ),
+            const SizedBox(height: 8),
+            TextFormField(
+              controller: weightController,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'Ağırlık (kg)'),
+              validator: (value) => (double.tryParse((value ?? '').replaceAll(',', '.')) ?? -1) < 0 ? 'Geçerli bir ağırlık gir.' : null,
+            ),
+          ])),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Vazgeç')),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                Navigator.pop(dialogContext, {
+                  'exercise': exerciseController.text.trim(),
+                  'sets': setsController.text.trim(),
+                  'reps': repsController.text.trim(),
+                  'weight': weightController.text.trim().replaceAll(',', '.'),
+                });
+              }
+            },
+            child: const Text('Kaydet'),
+          ),
+        ],
+      ),
+    );
+
+    exerciseController.dispose();
+    setsController.dispose();
+    repsController.dispose();
+    weightController.dispose();
+
+    if (result == null || !mounted) return;
+    final entry = <String, dynamic>{
+      ...result,
+      'date': '${DateTime.now().day.toString().padLeft(2, '0')}.${DateTime.now().month.toString().padLeft(2, '0')}.${DateTime.now().year}',
+    };
+    setState(() => _workouts.add(entry));
+    await widget.prefs.setString('workouts', jsonEncode(_workouts));
+    await _addXp(20);
+    if (mounted) _showMessage(context, 'Antrenman kaydedildi • +20 XP');
   }
 
   Widget _actionCard(BuildContext context, IconData icon, String title, String subtitle, VoidCallback onTap) {
