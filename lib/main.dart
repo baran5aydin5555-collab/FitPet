@@ -208,7 +208,7 @@ class _FitPetHomeState extends State<FitPetHome> {
   Future<void> _openPetChat() async {
     final controller = TextEditingController();
     String reply = 'Merhaba! 🐾 Bugün nasıl gidiyor? İstersen hedeflerinden, antrenmanından ya da sadece gününden konuşalım.';
-    void sendMessage(StateSetter refresh, BuildContext dialogContext) {
+    void sendMessage(StateSetter refresh) {
       final message = controller.text.trim().toLowerCase();
       if (message.isEmpty) return;
       String answer;
