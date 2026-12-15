@@ -85,4 +85,25 @@ void main() {
         ['Pazartesi', 'Perşembe', 'Cumartesi']);
   });
 
+
+  test('pet coach recommends a plan that fits the goal and weekly availability', () {
+    final strength = generateWorkoutPrograms(
+      goal: 'Güç kazanma',
+      daysPerWeek: 3,
+      trainingDays: ['Pazartesi', 'Çarşamba', 'Cuma'],
+      durationMinutes: 40,
+      experience: 'Orta',
+    );
+    expect(recommendWorkoutProgram(strength).name, 'Temel hareketler');
+
+    final fatLoss = generateWorkoutPrograms(
+      goal: 'Yağ kaybı',
+      daysPerWeek: 5,
+      trainingDays: ['Pazartesi', 'Salı', 'Perşembe', 'Cuma', 'Cumartesi'],
+      durationMinutes: 40,
+      experience: 'Orta',
+    );
+    expect(recommendWorkoutProgram(fatLoss).name, 'Hacim ve kondisyon');
+  });
+
 }
