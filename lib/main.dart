@@ -60,26 +60,35 @@ class _FitPetAppState extends State<FitPetApp> {
       debugShowCheckedModeBanner: false,
       themeMode: _mode,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.light),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF244B3C), brightness: Brightness.light,
+          primary: const Color(0xFF244B3C), secondary: const Color(0xFFE58B55), surface: const Color(0xFFFFFCF5)),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF7FAF7),
-        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFF7FAF7), surfaceTintColor: Colors.transparent, elevation: 0),
-        cardTheme: const CardThemeData(color: Colors.white, elevation: 0, margin: EdgeInsets.zero),
+        scaffoldBackgroundColor: const Color(0xFFF5F2E9),
+        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFF5F2E9), surfaceTintColor: Colors.transparent,
+          elevation: 0, titleTextStyle: TextStyle(color: Color(0xFF20392F), fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: -.7)),
+        cardTheme: CardThemeData(color: const Color(0xFFFFFCF5), elevation: 0, margin: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: const BorderSide(color: Color(0xFFE9E4D8)))),
+        textTheme: ThemeData.light().textTheme.apply(bodyColor: const Color(0xFF24372E), displayColor: const Color(0xFF24372E)),
+        filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: const Color(0xFF244B3C),
+          foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15), textStyle: const TextStyle(fontWeight: FontWeight.w800))),
+        inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: const Color(0xFFF7F5EF),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFE7E1D5))),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFF648D78), width: 1.5))),
       ),
       darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: seed,
-          brightness: Brightness.dark,
-          surface: const Color(0xFF1D2821),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF8DB69A), brightness: Brightness.dark,
+          primary: const Color(0xFF9AC5A7), secondary: const Color(0xFFE9A06A), surface: const Color(0xFF1C2923)),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFF141A17),
-        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFF141A17), surfaceTintColor: Colors.transparent, elevation: 0),
-        cardTheme: const CardThemeData(
-          color: Color(0xFF202B25),
-          elevation: 0,
-          margin: EdgeInsets.zero,
-        ),
+        scaffoldBackgroundColor: const Color(0xFF101B16),
+        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFF101B16), surfaceTintColor: Colors.transparent, elevation: 0,
+          titleTextStyle: TextStyle(color: Color(0xFFEAF2E9), fontSize: 22, fontWeight: FontWeight.w900)),
+        cardTheme: CardThemeData(color: const Color(0xFF1C2923), elevation: 0, margin: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: const BorderSide(color: Color(0xFF2B3B32)))),
+        filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: const Color(0xFF8DB69A),
+          foregroundColor: const Color(0xFF14251B), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15), textStyle: const TextStyle(fontWeight: FontWeight.w800))),
       ),
       home: _loading
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
@@ -293,7 +302,7 @@ class _FitPetHomeState extends State<FitPetHome> {
             child: Image.asset('assets/fitpet_fox_icon.webp', width: 38, height: 38, fit: BoxFit.cover),
           ),
           const SizedBox(width: 10),
-          const Text('FitPet', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -.5)),
+          const Text('fitpet', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -1.1, fontSize: 23)),
         ]),
         actions: [
           IconButton(
@@ -476,17 +485,22 @@ class _FitPetHomeState extends State<FitPetHome> {
 
   Widget _dashboard(BuildContext context) {
     final theme = Theme.of(context);
-    return ListView(padding: const EdgeInsets.fromLTRB(18, 10, 18, 28), children: [
-      Row(children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(18, 12, 18, 32), children: [
+      Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(_todayLabel(), style: const TextStyle(color: Color(0xFF648D78), fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
-          const SizedBox(height: 4),
-          Text('Merhaba, $_userName 👋', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -.7)),
+          Text(_todayLabel(), style: const TextStyle(color: Color(0xFFB66F43), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+          const SizedBox(height: 5),
+          Text('Selam, $_userName', style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -1.1)),
+          const SizedBox(height: 3),
+          Text('Bugün kendin için güzel bir şey yap.', style: theme.textTheme.bodySmall?.copyWith(color: const Color(0xFF7B857C), fontWeight: FontWeight.w600)),
         ])),
-        Container(width: 42, height: 42, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15), border: Border.all(color: const Color(0xFFE2EAE4))),
-          child: IconButton(padding: EdgeInsets.zero, onPressed: () => setState(() => _tab = 5), icon: const Icon(Icons.notifications_none_rounded, color: Color(0xFF34443B)))),
+        Material(color: const Color(0xFFFFFCF5), borderRadius: BorderRadius.circular(17),
+          child: InkWell(borderRadius: BorderRadius.circular(17), onTap: () => setState(() => _tab = 5),
+            child: Container(width: 48, height: 48, decoration: BoxDecoration(borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFFE9E4D8))),
+              child: const Icon(Icons.notifications_none_rounded, color: Color(0xFF315C48)))),
+        ),
       ]),
-      const SizedBox(height: 18),
+      const SizedBox(height: 20),
       _petCard(context),
       const SizedBox(height: 14),
       Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFE2EAE4))),
@@ -534,7 +548,7 @@ class _FitPetHomeState extends State<FitPetHome> {
       ]),
       const SizedBox(height: 20),
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('Bugünün görevi', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -.4)), TextButton(onPressed: () => setState(() => _tab = 4), child: const Text('Görevler'))]),
-      Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: const Color(0xFFEAF2EC), borderRadius: BorderRadius.circular(20)),
+      Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: const Color(0xFFEAE7DA), borderRadius: BorderRadius.circular(20)),
         child: Row(children: [
           Container(width: 46, height: 46, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.directions_walk_rounded, color: Color(0xFF648D78), size: 25)),
           const SizedBox(width: 12),
@@ -560,19 +574,11 @@ class _FitPetHomeState extends State<FitPetHome> {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFB7CFC0), Color(0xFF789C87), Color(0xFF527E6B)],
-        ),
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+          colors: [Color(0xFF183D30), Color(0xFF285744), Color(0xFF47765A)]),
         borderRadius: BorderRadius.circular(30),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF648D78).withValues(alpha: .22),
-            blurRadius: 26,
-            offset: const Offset(0, 12),
-          ),
-        ],
+        border: Border.all(color: const Color(0xFF6F9677).withValues(alpha: .45)),
+        boxShadow: const [BoxShadow(color: Color(0x33213F30), blurRadius: 28, offset: Offset(0, 14))],
       ),
       child: Column(
         children: [
@@ -623,7 +629,7 @@ class _FitPetHomeState extends State<FitPetHome> {
                   width: 154, height: 154,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0xFFFFD9C9).withValues(alpha: .65),
+                    color: const Color(0xFFE9B27E).withValues(alpha: .30),
                     border: Border.all(color: Colors.white.withValues(alpha: .35), width: 2),
                   ),
                 ),
@@ -641,7 +647,7 @@ class _FitPetHomeState extends State<FitPetHome> {
                   child: Container(
                     width: 94, height: 12,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF9F3540).withValues(alpha: .22),
+                      color: const Color(0xFF102B20).withValues(alpha: .32),
                       borderRadius: BorderRadius.circular(30),
                     ),
                   ),
@@ -963,7 +969,7 @@ class _FitPetHomeState extends State<FitPetHome> {
         const SizedBox(height: 14),
         Row(children: [
           Expanded(child: _simpleWorkoutAction(
-            context, Icons.menu_book_rounded, 'Hareket keşfet', _browseExercises,
+            context, Icons.menu_book_rounded, 'Kütüphaneyi keşfet', _browseExercises,
           )),
           const SizedBox(width: 10),
           Expanded(child: _simpleWorkoutAction(
