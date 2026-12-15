@@ -984,18 +984,21 @@ class _FitPetHomeState extends State<FitPetHome> {
       durationMinutes: duration,
       experience: experience,
     );
+    final recommended = recommendWorkoutProgram(programs);
+    final orderedPrograms = [recommended, ...programs.where((program) => program.id != recommended.id)];
     final selected = await showDialog<WorkoutProgram>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Pet koçunun 5 program önerisi'),
+        title: const Text('Pet koçunun en iyi program önerisi'),
         content: SizedBox(
           width: double.maxFinite,
           height: MediaQuery.of(context).size.height * .62,
           child: ListView.separated(
-            itemCount: programs.length,
+            itemCount: orderedPrograms.length,
             separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
-              final program = programs[index];
+              final program = orderedPrograms[index];
+              final isRecommended = program.id == recommended.id;
               final workoutCount = program.sessions.where((session) => !session.isRecovery).length;
               final recoveryCount = program.sessions.length - workoutCount;
               return Card(
@@ -1009,10 +1012,15 @@ class _FitPetHomeState extends State<FitPetHome> {
                         CircleAvatar(child: Text('${index + 1}')),
                         const SizedBox(width: 10),
                         Expanded(child: Text(program.name, style: const TextStyle(fontWeight: FontWeight.w800))),
+                        if (isRecommended) const Chip(label: Text('Pet koçunun seçimi')),
                         const Icon(Icons.chevron_right_rounded),
                       ]),
                       const SizedBox(height: 8),
                       Text(program.description, style: Theme.of(context).textTheme.bodySmall),
+                      if (isRecommended) const Padding(
+                        padding: EdgeInsets.only(top: 6),
+                        child: Text('Hedefin, seviyen ve seçtiğin gün dağılımına göre en uygun seçenek.', style: TextStyle(fontWeight: FontWeight.w600)),
+                      ),
                       const SizedBox(height: 8),
                       Text('Günlerin: ${program.sessions.map((session) => session.day).join(' • ')}', style: const TextStyle(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 8),
