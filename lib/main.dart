@@ -49,7 +49,7 @@ class _FitPetAppState extends State<FitPetApp> {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF9B7BFF);
+    const seed = Color(0xFF9AA88B);
     return MaterialApp(
       title: 'FitPet',
       debugShowCheckedModeBanner: false,
@@ -57,16 +57,16 @@ class _FitPetAppState extends State<FitPetApp> {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.light),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF6F4FC),
+        scaffoldBackgroundColor: const Color(0xFFF3F2EC),
       ),
       darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: seed,
           brightness: Brightness.dark,
-          surface: const Color(0xFF171522),
+          surface: const Color(0xFF1B1E19),
         ),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFF100F18),
+        scaffoldBackgroundColor: const Color(0xFF121410),
         cardTheme: const CardThemeData(
           color: Color(0xFF1B1927),
           elevation: 0,
@@ -220,7 +220,7 @@ class _FitPetHomeState extends State<FitPetHome> {
           Container(
             width: 34, height: 34,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFFB49AFF), Color(0xFF7554D9)]),
+              gradient: const LinearGradient(colors: [Color(0xFFB8C3A9), Color(0xFF68785C)]),
               borderRadius: BorderRadius.circular(11),
             ),
             child: const Icon(Icons.pets_rounded, color: Colors.white, size: 20),
@@ -302,6 +302,11 @@ class _FitPetHomeState extends State<FitPetHome> {
     return '${days[now.weekday - 1]}, ${now.day} ${months[now.month - 1]}';
   }
 
+  int get _weeklyWorkoutCount => _workouts.where((item) {
+    final date = DateTime.tryParse(item['dateKey'] as String? ?? '');
+    return date != null && !date.isAfter(DateTime.now()) && DateTime.now().difference(date).inDays < 7;
+  }).length;
+
   static const _icons = [
     Icons.grid_view_rounded, Icons.pets_rounded, Icons.fitness_center_rounded,
     Icons.restaurant_rounded, Icons.flag_rounded, Icons.insights_rounded,
@@ -328,7 +333,7 @@ class _FitPetHomeState extends State<FitPetHome> {
         _petCard(context),
         const SizedBox(height: 18),
         Row(children: [
-          Expanded(child: _metric(context, 'Antrenman', '0', 'Bu hafta', Icons.fitness_center_rounded)),
+          Expanded(child: _metric(context, 'Antrenman', '$_weeklyWorkoutCount', 'Son 7 gün', Icons.fitness_center_rounded)),
           const SizedBox(width: 12),
           Expanded(child: _metric(context, 'Günlük XP', '$_xp', 'Seviye 4', Icons.bolt_rounded)),
         ]),
@@ -354,8 +359,8 @@ class _FitPetHomeState extends State<FitPetHome> {
               )),
             const Divider(height: 24),
             _goalRow(context, Icons.bedtime_rounded, 'Uyku', _sleepHours == 0 ? 'Henüz kaydedilmedi' : '${_sleepHours.toStringAsFixed(1)} / 8 saat',
-              (_sleepHours / 8).clamp(0.0, 1.0), const Color(0xFFAB91FF),
-              trailing: IconButton(onPressed: _logSleep, icon: const Icon(Icons.add_circle_rounded, color: Color(0xFFAB91FF)))),
+              (_sleepHours / 8).clamp(0.0, 1.0), const Color(0xFF9AA88B),
+              trailing: IconButton(onPressed: _logSleep, icon: const Icon(Icons.add_circle_rounded, color: Color(0xFF9AA88B)))),
           ]),
         )),
         const SizedBox(height: 18),
@@ -409,15 +414,12 @@ class _FitPetHomeState extends State<FitPetHome> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-          colors: [Color(0xFF342653), Color(0xFF1D1A2C), Color(0xFF171925)],
-        ),
-        border: Border.all(color: const Color(0xFF9B7BFF).withValues(alpha: .22)),
+        color: const Color(0xFF24291F),
+        border: Border.all(color: const Color(0xFF879477).withValues(alpha: .24)),
       ),
       child: Column(children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          const Text('COMPANION STÜDYOSU', style: TextStyle(color: Color(0xFFC9B9FF), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
+          const Text('COMPANION STÜDYOSU', style: TextStyle(color: Color(0xFFB8C3A9), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(color: Colors.white.withValues(alpha: .09), borderRadius: BorderRadius.circular(20)),
@@ -432,7 +434,7 @@ class _FitPetHomeState extends State<FitPetHome> {
               width: 142, height: 142,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: RadialGradient(colors: [const Color(0xFF9B7BFF).withValues(alpha: .27), Colors.transparent]),
+                gradient: RadialGradient(colors: [const Color(0xFF9AA88B).withValues(alpha: .22), Colors.transparent]),
               ),
             ),
             Text(_pet, style: const TextStyle(fontSize: 92)),
@@ -451,12 +453,12 @@ class _FitPetHomeState extends State<FitPetHome> {
           const SizedBox(width: 6),
           const Text('Bağ seviyesi 4', style: TextStyle(color: Colors.white, fontSize: 11)),
           const Spacer(),
-          Text('$_xp / 300 XP', style: const TextStyle(color: Colors.white, fontSize: 11)),
+          Text('$_xp XP', style: const TextStyle(color: Colors.white, fontSize: 11)),
         ]),
         const SizedBox(height: 7),
         ClipRRect(
           borderRadius: BorderRadius.circular(20),
-          child: LinearProgressIndicator(value: _xp / 300, minHeight: 6, backgroundColor: Colors.white12,
+          child: LinearProgressIndicator(value: (_xp / 300).clamp(0.0, 1.0), minHeight: 6, backgroundColor: Colors.white12,
             valueColor: const AlwaysStoppedAnimation(Color(0xFFB49AFF))),
         ),
         const SizedBox(height: 14),
@@ -641,7 +643,7 @@ class _FitPetHomeState extends State<FitPetHome> {
       ] else if (index == 5) ...[
         _metric(context, 'Toplam XP', '$_xp', 'Companion deneyimi', Icons.bolt_rounded),
         const SizedBox(height: 12),
-        _metric(context, 'Bu haftaki antrenman', '${_workouts.where((item) => item['dateKey'] != null && DateTime.tryParse(item['dateKey'] as String) != null && DateTime.now().difference(DateTime.parse(item['dateKey'] as String)).inDays < 7).length}', 'Son 7 gün', Icons.fitness_center_rounded),
+        _metric(context, 'Bu haftaki antrenman', '$_weeklyWorkoutCount', 'Son 7 gün', Icons.fitness_center_rounded),
         const SizedBox(height: 12),
         _metric(context, 'Bugünkü kalori', '$_todayCalories kcal', '${_todayMeals.length} öğün', Icons.restaurant_rounded),
         const SizedBox(height: 12),
