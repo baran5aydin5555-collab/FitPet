@@ -44,6 +44,27 @@ List<Exercise> searchExercises(String query) {
 }
 
 
+
+List<Exercise> buildWorkoutPlan({
+  required String focus,
+  required int durationMinutes,
+  required String experience,
+}) {
+  final candidates = focus == 'Tüm vücut'
+      ? ['Bacak', 'Göğüs', 'Sırt', 'Omuz', 'Karın']
+      : focus == 'Üst vücut'
+          ? ['Göğüs', 'Sırt', 'Omuz', 'Kol']
+          : ['Bacak', 'Arka bacak', 'Baldır', 'Kalça'];
+  final selected = <Exercise>[];
+  for (final group in candidates) {
+    final match = exerciseCatalog.where((e) => e.muscleGroup == group);
+    if (match.isNotEmpty) selected.add(match.first);
+  }
+  final limit = durationMinutes <= 20 ? 3 : durationMinutes <= 40 ? 4 : 5;
+  final experienceLimit = experience == 'Başlangıç' ? 3 : limit;
+  return selected.take(experienceLimit).toList();
+}
+
 class WorkoutSession {
   const WorkoutSession({
     required this.day,
