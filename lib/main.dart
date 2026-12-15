@@ -101,6 +101,7 @@ class _FitPetHomeState extends State<FitPetHome> {
   late String _userName;
   late String _goal;
   List<Map<String, dynamic>> _workouts = [];
+  List<Map<String, dynamic>> _meals = [];
   late final TextEditingController _petNameController;
 
   @override
@@ -120,6 +121,16 @@ class _FitPetHomeState extends State<FitPetHome> {
             .toList();
       } catch (_) {
         _workouts = [];
+      }
+    }
+    final savedMeals = widget.prefs.getString('meals');
+    if (savedMeals != null) {
+      try {
+        _meals = (jsonDecode(savedMeals) as List)
+            .map((item) => Map<String, dynamic>.from(item as Map))
+            .toList();
+      } catch (_) {
+        _meals = [];
       }
     }
     _petNameController = TextEditingController(text: _petName);
@@ -289,8 +300,12 @@ class _FitPetHomeState extends State<FitPetHome> {
               ),
             ),
             const Divider(height: 24),
-            _goalRow(context, Icons.restaurant_rounded, 'Beslenme', 'Günlüğünü tamamla', .35,
-              const Color(0xFFFFB45E)),
+            _goalRow(context, Icons.restaurant_rounded, 'Beslenme', '${_todayMeals.length} öğün • ${_todayCalories} kcal',
+              (_todayCalories / 2000).clamp(0.0, 1.0), const Color(0xFFFFB45E),
+              trailing: IconButton(
+                onPressed: () => setState(() => _tab = 3),
+                icon: const Icon(Icons.add_circle_rounded, color: Color(0xFFFFB45E)),
+              )),
             const Divider(height: 24),
             _goalRow(context, Icons.bedtime_rounded, 'Uyku', 'Hedef: 8 saat', .72,
               const Color(0xFFAB91FF)),
@@ -534,8 +549,44 @@ class _FitPetHomeState extends State<FitPetHome> {
             )),
         ],
       ] else if (index == 3) ...[
-        _actionCard(context, Icons.add_circle_rounded, 'Öğün ekle', 'Yediklerini günlük beslenme günlüğüne kaydet.', () => _showMessage(context, 'Beslenme günlüğü sıradaki geliştirme aşamasında.')),
-        _actionCard(context, Icons.pie_chart_rounded, 'Makro hedeflerin', 'Kalori, protein, karbonhidrat ve yağ takibi.', () => _showMessage(context, 'Makro hedefleri yakında.')),
+        Card(child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Bugünün özeti', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            Text('$_todayCalories kcal', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.primary)),
+            const SizedBox(height: 14),
+            Row(children: [
+              Expanded(child: _nutritionMetric(context, 'Protein', '$_todayProtein g', const Color(0xFF70C8A0))),
+              const SizedBox(width: 8),
+              Expanded(child: _nutritionMetric(context, 'Karbonhidrat', '$_todayCarbs g', const Color(0xFFFFB45E))),
+              const SizedBox(width: 8),
+              Expanded(child: _nutritionMetric(context, 'Yağ', '$_todayFat g', const Color(0xFF8FAEFF))),
+            ]),
+            const SizedBox(height: 16),
+            SizedBox(width: double.infinity, child: FilledButton.icon(
+              onPressed: _addMeal,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Öğün ekle'),
+            )),
+          ]),
+        )),
+        const SizedBox(height: 14),
+        Text('Bugünkü öğünler', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        if (_todayMeals.isEmpty)
+          const Card(child: Padding(
+            padding: EdgeInsets.all(22),
+            child: Center(child: Text('Henüz öğün eklemedin. İlk öğününü kaydet!')),
+          ))
+        else
+          for (final meal in _todayMeals.reversed)
+            Card(child: ListTile(
+              leading: const CircleAvatar(child: Icon(Icons.restaurant_rounded)),
+              title: Text(meal['name'] as String, style: const TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text('P ${meal['protein']} g • K ${meal['carbs']} g • Y ${meal['fat']} g'),
+              trailing: Text('${meal['calories']} kcal', style: const TextStyle(fontWeight: FontWeight.bold)),
+            )),
       ] else if (index == 4) ...[
         _actionCard(context, Icons.flag_rounded, 'İlk adımı at', '20 dakika hareket et • +50 XP', () => _addXp(50)),
         _actionCard(context, Icons.water_drop_rounded, 'Su ustası', '8 bardak su iç • ilerleme: $_water/8', () => _setWater(8)),
@@ -548,6 +599,123 @@ class _FitPetHomeState extends State<FitPetHome> {
         _actionCard(context, Icons.settings_outlined, 'Görünüm', 'Açık ve koyu tema arasında geçiş yap.', () => widget.onThemeChanged(widget.themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark)),
       ],
     ]);
+  }
+
+  String get _todayKey {
+    final now = DateTime.now();
+    return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+  }
+
+  List<Map<String, dynamic>> get _todayMeals =>
+      _meals.where((meal) => meal['date'] == _todayKey).toList();
+
+  int _mealTotal(String key) => _todayMeals.fold<int>(
+      0, (sum, meal) => sum + ((meal[key] as num?)?.round() ?? 0));
+
+  int get _todayCalories => _mealTotal('calories');
+  int get _todayProtein => _mealTotal('protein');
+  int get _todayCarbs => _mealTotal('carbs');
+  int get _todayFat => _mealTotal('fat');
+
+  Widget _nutritionMetric(BuildContext context, String label, String value, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .12),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(children: [
+        Text(value, style: TextStyle(fontWeight: FontWeight.w800, color: color, fontSize: 16)),
+        const SizedBox(height: 3),
+        Text(label, style: Theme.of(context).textTheme.labelSmall, textAlign: TextAlign.center),
+      ]),
+    );
+  }
+
+  Future<void> _addMeal() async {
+    final name = TextEditingController();
+    final calories = TextEditingController();
+    final protein = TextEditingController(text: '0');
+    final carbs = TextEditingController(text: '0');
+    final fat = TextEditingController(text: '0');
+    final formKey = GlobalKey<FormState>();
+
+    final result = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Öğün ekle'),
+        content: Form(
+          key: formKey,
+          child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextFormField(
+              controller: name,
+              autofocus: true,
+              decoration: const InputDecoration(labelText: 'Yemek / öğün adı', hintText: 'Örn. Tavuklu pilav'),
+              validator: (value) => value == null || value.trim().isEmpty ? 'Öğün adını yaz.' : null,
+            ),
+            const SizedBox(height: 8),
+            for (final field in [
+              (calories, 'Kalori (kcal)', true),
+              (protein, 'Protein (g)', false),
+              (carbs, 'Karbonhidrat (g)', false),
+              (fat, 'Yağ (g)', false),
+            ])
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: TextFormField(
+                  controller: field.$1,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(labelText: field.$2),
+                  validator: (value) {
+                    final parsed = double.tryParse((value ?? '').replaceAll(',', '.'));
+                    if (parsed == null || parsed < 0 || (field.$3 && parsed == 0)) {
+                      return field.$3 ? 'Kaloriyi gir.' : 'Sıfır veya pozitif bir değer gir.';
+                    }
+                    return null;
+                  },
+                ),
+              ),
+          ])),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Vazgeç')),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                Navigator.pop(dialogContext, {
+                  'name': name.text.trim(),
+                  'calories': calories.text.trim().replaceAll(',', '.'),
+                  'protein': protein.text.trim().replaceAll(',', '.'),
+                  'carbs': carbs.text.trim().replaceAll(',', '.'),
+                  'fat': fat.text.trim().replaceAll(',', '.'),
+                });
+              }
+            },
+            child: const Text('Kaydet'),
+          ),
+        ],
+      ),
+    );
+
+    name.dispose();
+    calories.dispose();
+    protein.dispose();
+    carbs.dispose();
+    fat.dispose();
+
+    if (result == null || !mounted) return;
+    final entry = <String, dynamic>{
+      ...result,
+      'calories': double.parse(result['calories']!).round(),
+      'protein': double.parse(result['protein']!).round(),
+      'carbs': double.parse(result['carbs']!).round(),
+      'fat': double.parse(result['fat']!).round(),
+      'date': _todayKey,
+    };
+    setState(() => _meals.add(entry));
+    await widget.prefs.setString('meals', jsonEncode(_meals));
+    await _addXp(5);
+    if (mounted) _showMessage(context, 'Öğün kaydedildi • +5 XP');
   }
 
   Future<void> _addWorkout() async {
