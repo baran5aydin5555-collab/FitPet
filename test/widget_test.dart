@@ -28,8 +28,15 @@ void main() {
     await tester.tap(find.text('FitPet’i oluştur'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Günlük hedefler'), findsOneWidget);
+    // The dashboard is a lazy ListView, so verify its visible header first.
     expect(find.text('Merhaba, Deniz!'), findsOneWidget);
     expect(find.text('Misket'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Günlük hedefler'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Günlük hedefler'), findsOneWidget);
   });
 }
