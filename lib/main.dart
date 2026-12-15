@@ -246,7 +246,7 @@ class _FitPetHomeState extends State<FitPetHome> {
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Kapat')),
-          FilledButton(onPressed: () => sendMessage(refresh, dialogContext), child: const Text('Gönder')),
+          FilledButton(onPressed: () => sendMessage(refresh), child: const Text('Gönder')),
         ],
       )),
     );
@@ -842,11 +842,20 @@ class _FitPetHomeState extends State<FitPetHome> {
           const SizedBox(height: 8),
           const Text('Birlikte her gün biraz daha güçleniyoruz.'),
           const SizedBox(height: 18),
-          Wrap(spacing: 10, children: [
-            for (final p in ['🐺', '🦊', '🐱', '🐶', '🐼', '🐰'])
-              ChoiceChip(label: Text(p, style: const TextStyle(fontSize: 24)), selected: _pet == p,
-                onSelected: (_) => setState(() { _pet = p; _savePet(); })),
-          ]),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(children: [
+              const Icon(Icons.lock_rounded, size: 19),
+              const SizedBox(width: 9),
+              Expanded(child: Text('Bu dostu ilk kurulumda seçtin. Pet seçimi kalıcıdır ve sonradan değiştirilemez.',
+                style: Theme.of(context).textTheme.bodySmall)),
+            ]),
+          ),
           const SizedBox(height: 12),
           TextField(
             decoration: const InputDecoration(labelText: 'Companion adı', border: OutlineInputBorder()),
