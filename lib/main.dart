@@ -459,7 +459,7 @@ class _FitPetHomeState extends State<FitPetHome> {
         ClipRRect(
           borderRadius: BorderRadius.circular(20),
           child: LinearProgressIndicator(value: (_xp / 300).clamp(0.0, 1.0), minHeight: 6, backgroundColor: Colors.white12,
-            valueColor: const AlwaysStoppedAnimation(Color(0xFFB49AFF))),
+            valueColor: const AlwaysStoppedAnimation(Color(0xFF9AA88B))),
         ),
         const SizedBox(height: 14),
         Row(children: [
@@ -474,7 +474,7 @@ class _FitPetHomeState extends State<FitPetHome> {
             onPressed: () => setState(() => _tab = 1),
             icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
             label: const Text('Sohbet et'),
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFF8C6BE8), foregroundColor: Colors.white),
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFF68785C), foregroundColor: Colors.white),
           )),
         ]),
       ]),
