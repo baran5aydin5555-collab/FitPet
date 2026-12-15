@@ -215,7 +215,6 @@ class _FitPetHomeState extends State<FitPetHome> {
   }
 
   int get _level => (_xp ~/ 100) + 1;
-  double get _levelProgress => (_xp % 100) / 100;
 
   Future<void> _savePet() async {
     final name = _petNameController.text.trim();
@@ -621,34 +620,6 @@ class _FitPetHomeState extends State<FitPetHome> {
         Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
       ]),
     ));
-  }
-
-  Widget _sectionHeader(BuildContext context, String title, String action) => Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [
-      Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.4)),
-      TextButton(onPressed: () => setState(() => _tab = action == 'Görevler' ? 4 : 5), child: Text(action)),
-    ],
-  );
-
-  Widget _goalRow(BuildContext context, IconData icon, String title, String detail, double progress, Color color, {Widget? trailing}) {
-    return Row(children: [
-      Container(width: 40, height: 40, decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: BorderRadius.circular(13)),
-        child: Icon(icon, color: color, size: 21)),
-      const SizedBox(width: 12),
-      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 5),
-        ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(
-          value: progress.clamp(0, 1), minHeight: 5,
-          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-          valueColor: AlwaysStoppedAnimation(color),
-        )),
-      ])),
-      const SizedBox(width: 8),
-      Text(detail, style: Theme.of(context).textTheme.bodySmall),
-      if (trailing != null) trailing,
-    ]);
   }
 
   Widget _forestHabitat(BuildContext context) {
