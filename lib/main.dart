@@ -204,6 +204,55 @@ class _FitPetHomeState extends State<FitPetHome> {
     await widget.prefs.setInt('xp', _xp);
   }
 
+  Future<void> _openPetChat() async {
+    final controller = TextEditingController();
+    String reply = 'Merhaba! 🐾 Bugün nasıl gidiyor? İstersen hedeflerinden, antrenmanından ya da sadece gününden konuşalım.';
+    void sendMessage(StateSetter refresh, BuildContext dialogContext) {
+      final message = controller.text.trim().toLowerCase();
+      if (message.isEmpty) return;
+      String answer;
+      if (message.contains('antrenman') || message.contains('spor')) {
+        answer = 'Bugün kendine ayırdığın zaman çok değerli! 💪 Planına sadık kal, ama dinlenmeyi de unutma.';
+      } else if (message.contains('yorgun') || message.contains('kötü')) {
+        answer = 'O zaman biraz yavaşlayalım. Her gün rekor kırmak zorunda değilsin. Ben buradayım. 💚';
+      } else if (message.contains('hedef')) {
+        answer = 'Hedefini küçük adımlara bölelim. Bugün yapabileceğin tek bir şey seçelim mi? 🌱';
+      } else if (message.contains('merhaba') || message.contains('selam')) {
+        answer = 'Selam! Seni görmek güzel. Bugün birlikte güzel bir şeyler başarabiliriz! 🐾';
+      } else {
+        answer = 'Seni dinliyorum! 💚 Birlikte ilerliyoruz. Bana biraz daha anlatır mısın?';
+      }
+      refresh(() {
+        reply = answer;
+        controller.clear();
+      });
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(builder: (context, refresh) => AlertDialog(
+        title: Row(children: [
+          CircleAvatar(backgroundColor: const Color(0xFFEAF1E3), child: Text(_pet, style: const TextStyle(fontSize: 23))),
+          const SizedBox(width: 10),
+          Expanded(child: Text('$_petName ile sohbet')),
+        ]),
+        content: SizedBox(width: double.maxFinite, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(width: double.infinity, padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(16)),
+            child: Text(reply)),
+          const SizedBox(height: 12),
+          TextField(controller: controller, textInputAction: TextInputAction.send,
+            onSubmitted: (_) => sendMessage(refresh, dialogContext),
+            decoration: const InputDecoration(hintText: 'Ona bir şey söyle...', border: OutlineInputBorder(), prefixIcon: Icon(Icons.chat_bubble_outline_rounded))),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Kapat')),
+          FilledButton(onPressed: () => sendMessage(refresh, dialogContext), child: const Text('Gönder')),
+        ],
+      )),
+    );
+    controller.dispose();
+  }
+
   Future<void> _petInteraction() async {
     if (_bond >= 100) {
       _showMessage(context, '$_petName ile bağınız zaten çok güçlü!');
@@ -661,11 +710,14 @@ class _FitPetHomeState extends State<FitPetHome> {
             decoration: BoxDecoration(color: Colors.white.withValues(alpha: .72), borderRadius: BorderRadius.circular(30)),
             child: const Text('ORMAN YUVASI', style: TextStyle(color: Color(0xFF466447), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.1))))),
           Positioned(left: 0, right: 0, bottom: 38, child: Column(children: [
-            _AnimatedPetAvatar(pet: _pet),
+            GestureDetector(
+              onTap: _petInteraction,
+              child: _AnimatedPetAvatar(pet: _pet),
+            ),
             const SizedBox(height: 2),
             Text(_petName, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900,
               shadows: [Shadow(color: Color(0x88405C3C), blurRadius: 8, offset: Offset(0, 2))])),
-            const Text('Yuvanda huzurlusun', style: TextStyle(color: Color(0xFFF4F6DF), fontSize: 11, fontWeight: FontWeight.w700,
+            const Text('Seninle sohbet etmeye hazır 💬', style: TextStyle(color: Color(0xFFF4F6DF), fontSize: 11, fontWeight: FontWeight.w700,
               shadows: [Shadow(color: Color(0x88405C3C), blurRadius: 6)])),
           ])),
           const Positioned(left: 14, bottom: 13, child: Icon(Icons.grass_rounded, size: 32, color: Color(0xCC416B43))),
@@ -674,10 +726,9 @@ class _FitPetHomeState extends State<FitPetHome> {
       ),
       const SizedBox(height: 12),
       Row(children: [
-        Expanded(child: _habitatAction(icon: Icons.favorite_rounded, label: 'Sev ve ilgilen', onTap: _petInteraction)),
+        Expanded(child: _habitatAction(icon: Icons.chat_bubble_rounded, label: 'Sohbet et', onTap: _openPetChat)),
         const SizedBox(width: 10),
-        Expanded(child: _habitatAction(icon: Icons.explore_rounded, label: 'Ormanı keşfet',
-          onTap: () => _showMessage(context, 'Yeni orman bölgeleri ve keşifler sıradaki geliştirmelerimiz arasında!'))),
+        Expanded(child: _habitatAction(icon: Icons.favorite_rounded, label: 'Sev ve ilgilen', onTap: _petInteraction)),
       ]),
       const SizedBox(height: 12),
       Container(padding: const EdgeInsets.all(14),
