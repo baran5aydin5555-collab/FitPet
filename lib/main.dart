@@ -286,13 +286,9 @@ class _FitPetHomeState extends State<FitPetHome> {
       appBar: AppBar(
         titleSpacing: 20,
         title: Row(children: [
-          Container(
-            width: 34, height: 34,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFFB9CFC0), Color(0xFF648D78)]),
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: const Icon(Icons.pets_rounded, color: Colors.white, size: 20),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(11),
+            child: Image.asset('assets/fitpet_fox_icon.webp', width: 38, height: 38, fit: BoxFit.cover),
           ),
           const SizedBox(width: 10),
           const Text('FitPet', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -.5)),

@@ -51,7 +51,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            const Icon(Icons.pets_rounded, color: Color(0xFF648D78), size: 28),
+            ClipRRect(borderRadius: BorderRadius.circular(9), child: Image.asset('assets/fitpet_fox_icon.webp', width: 34, height: 34, fit: BoxFit.cover)),
             const SizedBox(width: 9),
             const Text('FitPet', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 21)),
             const Spacer(),
@@ -80,7 +80,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       return Column(key: const ValueKey(0), mainAxisAlignment: MainAxisAlignment.center, children: [
         Container(width: 190, height: 190, decoration: BoxDecoration(shape: BoxShape.circle,
           gradient: RadialGradient(colors: [const Color(0xFFB7CFC0).withValues(alpha: .32), Colors.transparent])),
-          child: const Center(child: Text('🐺', style: TextStyle(fontSize: 112)))),
+          child: Center(child: ClipOval(child: Image.asset('assets/fitpet_fox_icon.webp', width: 164, height: 164, fit: BoxFit.cover)))),
         const SizedBox(height: 22),
         Text('Gelişimin bir maceraya dönüşsün.', textAlign: TextAlign.center,
           style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900)),
