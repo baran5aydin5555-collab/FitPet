@@ -376,11 +376,34 @@ class _FitPetHomeState extends State<FitPetHome> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [const Icon(Icons.local_fire_department_rounded, color: Color(0xFFEF6258), size: 23), const SizedBox(width: 7), const Expanded(child: Text('Hareket serin', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16))), Text('$_weeklyWorkoutCount / 3 gün', style: const TextStyle(color: Color(0xFFEA6258), fontWeight: FontWeight.w800, fontSize: 12))]),
           const SizedBox(height: 12),
-          Row(children: [for (final day in _weeklyActivity) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 3), child: Column(children: [
-            Container(height: 38, decoration: BoxDecoration(color: (day['count'] as int) > 0 ? const Color(0xFFEF6258) : const Color(0xFFF5EFEC), borderRadius: BorderRadius.circular(11)),
-              child: Center(child: Icon((day['count'] as int) > 0 ? Icons.check_rounded : Icons.circle_outlined, color: (day['count'] as int) > 0 ? Colors.white : const Color(0xFFD7C9C3), size: 17))),
-            const SizedBox(height: 6), Text(day['label'] as String, style: const TextStyle(fontSize: 10, color: Color(0xFF8E817B), fontWeight: FontWeight.w700)),
-          ]))))]),
+          Row(
+            children: _weeklyActivity.map((day) {
+              final active = (day['count'] as int) > 0;
+              return Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: Column(children: [
+                    Container(
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: active ? const Color(0xFFEF6258) : const Color(0xFFF5EFEC),
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Center(child: Icon(
+                        active ? Icons.check_rounded : Icons.circle_outlined,
+                        color: active ? Colors.white : const Color(0xFFD7C9C3),
+                        size: 17,
+                      )),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(day['label'] as String, style: const TextStyle(
+                      fontSize: 10, color: Color(0xFF8E817B), fontWeight: FontWeight.w700,
+                    )),
+                  ]),
+                ),
+              );
+            }).toList(),
+          ),
         ])),
       const SizedBox(height: 20),
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('Bugünkü hedeflerin', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -.4)), TextButton(onPressed: () => setState(() => _tab = 4), child: const Text('Tümünü gör'))]),
