@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:model_viewer_plus/model_viewer_plus.dart';
 import 'onboarding.dart';
 import 'fitness_catalog.dart';
 
@@ -270,7 +271,6 @@ class _FitPetHomeState extends State<FitPetHome> {
     if (name.isEmpty) return;
     setState(() => _petName = name);
     await widget.prefs.setString('petName', name);
-    await widget.prefs.setString('pet', _pet);
   }
 
   final _pages = const [
@@ -837,7 +837,6 @@ class _FitPetHomeState extends State<FitPetHome> {
         _forestHabitat(context),
         const SizedBox(height: 18),
         Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(children: [
-          Text(_pet, style: const TextStyle(fontSize: 88)),
           Text(_petName, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           const Text('Birlikte her gün biraz daha güçleniyoruz.'),
@@ -1473,130 +1472,31 @@ class _FitPetHomeState extends State<FitPetHome> {
 }
 
 
-class _AnimatedPetAvatar extends StatefulWidget {
+class _AnimatedPetAvatar extends StatelessWidget {
   const _AnimatedPetAvatar({required this.pet});
 
   final String pet;
 
-  @override
-  State<_AnimatedPetAvatar> createState() => _AnimatedPetAvatarState();
-}
-
-class _AnimatedPetAvatarState extends State<_AnimatedPetAvatar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _float;
-  late final Animation<double> _scale;
-  late final Animation<double> _tilt;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2300),
-    )..repeat(reverse: true);
-    final curve = CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic);
-    _float = Tween<double>(begin: 4, end: -5).animate(curve);
-    _scale = Tween<double>(begin: .965, end: 1.025).animate(curve);
-    _tilt = Tween<double>(begin: -.025, end: .025).animate(curve);
-  }
-
-  @override
-  void didUpdateWidget(covariant _AnimatedPetAvatar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.pet != widget.pet) _controller.forward(from: 0);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  // CC0 low-poly wolf GLB. The model is a genuine 3D mesh, not an emoji or a rendered image.
+  static const String _wolfModel =
+      'https://cdn.mint.gg/owned-artifacts/daded78493d3325e059274a8e00d6f49f46e78279037d5191ab058929eaefc8f';
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) => Transform.translate(
-        offset: Offset(0, _float.value),
-        child: Transform.rotate(
-          angle: _tilt.value,
-          child: Transform.scale(scale: _scale.value, child: child),
-        ),
-      ),
-      child: SizedBox(
-        width: 154,
-        height: 154,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Container(
-              width: 132,
-              height: 132,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const RadialGradient(
-                  center: Alignment(-.35, -.42),
-                  radius: .9,
-                  colors: [Color(0xFFFFF2E8), Color(0xFFFFC4AD), Color(0xFFE99A8B)],
-                  stops: [0, .62, 1],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF7E3033).withValues(alpha: .18),
-                    blurRadius: 22,
-                    offset: const Offset(0, 12),
-                  ),
-                  const BoxShadow(
-                    color: Color(0x55FFFFFF),
-                    blurRadius: 8,
-                    offset: Offset(-5, -5),
-                  ),
-                ],
-                border: Border.all(color: Colors.white.withValues(alpha: .75), width: 2),
-              ),
-            ),
-            Positioned(
-              top: 17,
-              left: 28,
-              child: Container(
-                width: 35,
-                height: 13,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .38),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-              ),
-            ),
-            Text(
-              widget.pet,
-              style: const TextStyle(
-                fontSize: 103,
-                height: 1,
-                shadows: [
-                  Shadow(color: Color(0x663B1B1B), blurRadius: 17, offset: Offset(0, 11)),
-                  Shadow(color: Color(0x44FFFFFF), blurRadius: 3, offset: Offset(-2, -2)),
-                ],
-              ),
-            ),
-            Positioned(
-              bottom: 11,
-              right: 17,
-              child: Container(
-                width: 25,
-                height: 25,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFE7B1),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
-                  boxShadow: const [BoxShadow(color: Color(0x443B1B1B), blurRadius: 7, offset: Offset(0, 3))],
-                ),
-                child: const Icon(Icons.auto_awesome_rounded, size: 13, color: Color(0xFFB46A38)),
-              ),
-            ),
-          ],
-        ),
+    return SizedBox(
+      width: 220,
+      height: 220,
+      child: ModelViewer(
+        src: _wolfModel,
+        alt: 'FitPet Companion 3D animal',
+        backgroundColor: Colors.transparent,
+        cameraControls: true,
+        autoRotate: true,
+        disableZoom: false,
+        ar: false,
+        shadowIntensity: 0.8,
+        exposure: 1.0,
+        cameraOrbit: '0deg 75deg 2.6m',
       ),
     );
   }
