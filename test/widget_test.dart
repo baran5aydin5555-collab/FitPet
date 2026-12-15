@@ -8,7 +8,7 @@ void main() {
 
   testWidgets('new user can complete onboarding and reach dashboard', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const FitPetApp());
+    await tester.pumpWidget(const FitPetApp(enable3d: false));
     await tester.pumpAndSettle();
 
     expect(find.text('Gelişimin bir maceraya dönüşsün.'), findsOneWidget);
