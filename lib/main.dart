@@ -898,69 +898,96 @@ class _FitPetHomeState extends State<FitPetHome> {
   }
 
   Future<void> _generateWorkoutPlan() async {
-    int weeklyDays = widget.prefs.getInt('weeklyWorkoutDays') ?? 3;
+    const weekdays = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+    final savedDays = widget.prefs.getStringList('trainingDays');
+    final selectedDays = <String>{
+      ...((savedDays == null || savedDays.isEmpty) ? ['Pazartesi', 'Çarşamba', 'Cuma'] : savedDays),
+    };
     String experience = widget.prefs.getString('trainingExperience') ?? 'Başlangıç';
     int duration = widget.prefs.getInt('sessionDuration') ?? 40;
     final settings = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, refresh) => AlertDialog(
-          title: const Text('Sana uygun haftalık program'),
-          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Hedefin: $_goal', style: const TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 14),
-            DropdownButtonFormField<int>(
-              value: weeklyDays,
-              decoration: const InputDecoration(labelText: 'Haftada kaç gün spor yapabilirsin?'),
-              items: [for (var day = 1; day <= 7; day++) DropdownMenuItem(value: day, child: Text('$day gün'))],
-              onChanged: (value) => refresh(() => weeklyDays = value ?? weeklyDays),
-            ),
-            const SizedBox(height: 10),
-            DropdownButtonFormField<String>(
-              value: experience,
-              decoration: const InputDecoration(labelText: 'Antrenman seviyen'),
-              items: const [
-                DropdownMenuItem(value: 'Başlangıç', child: Text('Başlangıç')),
-                DropdownMenuItem(value: 'Orta', child: Text('Orta')),
-                DropdownMenuItem(value: 'İleri', child: Text('İleri')),
-              ],
-              onChanged: (value) => refresh(() => experience = value ?? experience),
-            ),
-            const SizedBox(height: 10),
-            DropdownButtonFormField<int>(
-              value: duration,
-              decoration: const InputDecoration(labelText: 'Bir antrenmana ayıracağın süre'),
-              items: const [
-                DropdownMenuItem(value: 20, child: Text('20 dakika')),
-                DropdownMenuItem(value: 40, child: Text('40 dakika')),
-                DropdownMenuItem(value: 60, child: Text('60 dakika')),
-              ],
-              onChanged: (value) => refresh(() => duration = value ?? duration),
-            ),
-          ]),
+          title: const Text('Pet koçun programını hazırlasın'),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Hedefin: $_goal', style: const TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              const Text('Hangi günler spor salonuna gidebilirsin?'),
+              const SizedBox(height: 8),
+              Wrap(spacing: 7, runSpacing: 7, children: [
+                for (final day in weekdays)
+                  FilterChip(
+                    label: Text(day.substring(0, 3)),
+                    selected: selectedDays.contains(day),
+                    onSelected: (checked) => refresh(() {
+                      if (checked) {
+                        selectedDays.add(day);
+                      } else {
+                        selectedDays.remove(day);
+                      }
+                    }),
+                  ),
+              ]),
+              if (selectedDays.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: 4),
+                  child: Text('Devam etmek için en az bir gün seç.', style: TextStyle(color: Colors.redAccent, fontSize: 12)),
+                ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                value: experience,
+                decoration: const InputDecoration(labelText: 'Antrenman seviyen'),
+                items: const [
+                  DropdownMenuItem(value: 'Başlangıç', child: Text('Başlangıç')),
+                  DropdownMenuItem(value: 'Orta', child: Text('Orta')),
+                  DropdownMenuItem(value: 'İleri', child: Text('İleri')),
+                ],
+                onChanged: (value) => refresh(() => experience = value ?? experience),
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<int>(
+                value: duration,
+                decoration: const InputDecoration(labelText: 'Bir antrenmana ayıracağın süre'),
+                items: const [
+                  DropdownMenuItem(value: 20, child: Text('20 dakika')),
+                  DropdownMenuItem(value: 40, child: Text('40 dakika')),
+                  DropdownMenuItem(value: 60, child: Text('60 dakika')),
+                ],
+                onChanged: (value) => refresh(() => duration = value ?? duration),
+              ),
+            ]),
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Vazgeç')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Programları göster')),
+            FilledButton(
+              onPressed: selectedDays.isEmpty ? null : () => Navigator.pop(dialogContext, true),
+              child: const Text('Pet koçuma danış'),
+            ),
           ],
         ),
       ),
     );
     if (settings != true || !mounted) return;
 
-    await widget.prefs.setInt('weeklyWorkoutDays', weeklyDays);
+    final orderedDays = weekdays.where((day) => selectedDays.contains(day)).toList();
+    await widget.prefs.setStringList('trainingDays', orderedDays);
+    await widget.prefs.setInt('weeklyWorkoutDays', orderedDays.length);
     await widget.prefs.setString('trainingExperience', experience);
     await widget.prefs.setInt('sessionDuration', duration);
 
     final programs = generateWorkoutPrograms(
       goal: _goal,
-      daysPerWeek: weeklyDays,
+      daysPerWeek: orderedDays.length,
+      trainingDays: orderedDays,
       durationMinutes: duration,
       experience: experience,
     );
     final selected = await showDialog<WorkoutProgram>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('5 farklı programın hazır'),
+        title: const Text('Pet koçunun 5 program önerisi'),
         content: SizedBox(
           width: double.maxFinite,
           height: MediaQuery.of(context).size.height * .62,
@@ -987,10 +1014,12 @@ class _FitPetHomeState extends State<FitPetHome> {
                       const SizedBox(height: 8),
                       Text(program.description, style: Theme.of(context).textTheme.bodySmall),
                       const SizedBox(height: 8),
+                      Text('Günlerin: ${program.sessions.map((session) => session.day).join(' • ')}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 8),
                       Wrap(spacing: 6, runSpacing: 6, children: [
-                        Chip(label: Text('${program.daysPerWeek} gün/hafta')),
+                        Chip(label: Text('${program.daysPerWeek} seçili gün')),
                         Chip(label: Text('$workoutCount antrenman')),
-                        if (recoveryCount > 0) Chip(label: Text('$recoveryCount aktif toparlanma')),
+                        if (recoveryCount > 0) Chip(label: Text('$recoveryCount toparlanma')),
                         Chip(label: Text('${program.durationMinutes} dk')),
                       ]),
                     ]),
@@ -1010,6 +1039,7 @@ class _FitPetHomeState extends State<FitPetHome> {
       'name': selected.name,
       'goal': selected.goal,
       'daysPerWeek': selected.daysPerWeek,
+      'trainingDays': orderedDays,
       'durationMinutes': selected.durationMinutes,
       'experience': selected.experience,
       'sets': selected.sets,
@@ -1034,7 +1064,7 @@ class _FitPetHomeState extends State<FitPetHome> {
           width: double.maxFinite,
           height: MediaQuery.of(context).size.height * .55,
           child: ListView(children: [
-            Text('${selected.goal} • Haftada ${selected.daysPerWeek} gün • ${selected.durationMinutes} dakika'),
+            Text('${selected.goal} • ${orderedDays.join(', ')} • ${selected.durationMinutes} dakika'),
             const SizedBox(height: 8),
             Text('${selected.sets} set • ${selected.reps} tekrar • ${selected.restSeconds} sn dinlenme', style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
@@ -1048,18 +1078,18 @@ class _FitPetHomeState extends State<FitPetHome> {
                   ]),
                   const SizedBox(height: 6),
                   if (session.isRecovery)
-                    const Text('20–30 dk rahat yürüyüş ve hafif mobilite. Zorlayıcı tempo yok.')
+                    const Text('Bu gün salonda hafif kardiyo, mobilite ve toparlanma çalışması yap. Zorlayıcı tempo yok.')
                   else
                     for (final exercise in session.exercises)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 3),
-                        child: Text('• ${exercise.name}  —  ${exercise.muscleGroup}'),
+                        child: Text('• ${exercise.name} — ${exercise.muscleGroup}'),
                       ),
                 ]),
               ),
             ),
             const SizedBox(height: 8),
-            const Text('Program öneridir; ağrı, baş dönmesi veya olağandışı rahatsızlıkta egzersizi bırak. Dinlenme günlerini atlama.', style: TextStyle(fontSize: 12)),
+            const Text('Pet koçun hedefini, seviyeni, süreyi ve seçtiğin günleri dikkate alır. Program öneridir; ağrı veya olağandışı rahatsızlıkta egzersizi bırak.', style: TextStyle(fontSize: 12)),
           ]),
         ),
         actions: [
