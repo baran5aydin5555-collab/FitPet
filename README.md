@@ -43,3 +43,8 @@ flutter run
 - Explain optional data sharing before enabling online AI features.
 - Fitness guidance is informational and is not medical advice.
 - Never ship provider API keys in the mobile client.
+
+
+## Product roadmap
+
+The approved 27-feature plan, phased delivery order, product principles, and definition of done are maintained in [ROADMAP.md](ROADMAP.md).
