@@ -114,6 +114,9 @@ class _FitPetHomeState extends State<FitPetHome> {
   late int _water;
   late int _xp;
   int _bond = 0;
+  late int _coins;
+  Set<String> _ownedWearables = {};
+  Map<String, String> _equippedWearables = {};
   late String _pet;
   late String _petName;
   late String _userName;
@@ -133,6 +136,9 @@ class _FitPetHomeState extends State<FitPetHome> {
     _dailyQuestDone = widget.prefs.getString('questDate') == today && widget.prefs.getBool('dailyQuestDone') == true;
     _xp = widget.prefs.getInt('xp') ?? 0;
     _bond = widget.prefs.getInt('bond') ?? 0;
+    _coins = widget.prefs.getInt('coins') ?? 500;
+    _ownedWearables = (widget.prefs.getStringList('ownedWearables') ?? ['cap_basic']).toSet();
+    _equippedWearables = Map<String, String>.from(jsonDecode(widget.prefs.getString('equippedWearables') ?? '{}') as Map);
     _pet = widget.prefs.getString('pet') ?? '🐺';
     _petName = widget.prefs.getString('petName') ?? 'Luna';
     _userName = widget.prefs.getString('userName') ?? 'Dostum';
@@ -178,6 +184,8 @@ class _FitPetHomeState extends State<FitPetHome> {
     await widget.prefs.setBool('dailyQuestDone', true);
     await widget.prefs.setString('questDate', _todayKey);
     await _addXp(50);
+    setState(() => _coins += 50);
+    await widget.prefs.setInt('coins', _coins);
   }
 
   Future<void> _logSleep() async {
@@ -264,6 +272,105 @@ class _FitPetHomeState extends State<FitPetHome> {
       )),
     );
     controller.dispose();
+  }
+
+  List<Map<String, dynamic>> get _wearableCatalog => [
+    {'id':'cap_basic','name':'Street Cap','category':'Şapka','icon':'🧢','price':0,'rarity':'Başlangıç'},
+    {'id':'crown_gold','name':'Altın Taç','category':'Şapka','icon':'👑','price':350,'rarity':'Efsanevi'},
+    {'id':'beanie_pink','name':'Neon Bere','category':'Şapka','icon':'🧶','price':180,'rarity':'Nadir'},
+    {'id':'glasses_star','name':'Yıldız Gözlük','category':'Gözlük','icon':'🕶️','price':220,'rarity':'Nadir'},
+    {'id':'glasses_round','name':'Retro Gözlük','category':'Gözlük','icon':'🤓','price':160,'rarity':'Yaygın'},
+    {'id':'hoodie_purple','name':'Mor Hoodie','category':'Üst','icon':'👕','price':300,'rarity':'Destansı'},
+    {'id':'jersey_cyan','name':'Cyber Forma','category':'Üst','icon':'🥋','price':260,'rarity':'Nadir'},
+    {'id':'scarf_red','name':'Kırmızı Atkı','category':'Aksesuar','icon':'🧣','price':140,'rarity':'Yaygın'},
+    {'id':'wings','name':'Enerji Kanatları','category':'Aksesuar','icon':'🪽','price':500,'rarity':'Efsanevi'},
+  ];
+
+  Future<void> _openWearableShop() async {
+    const categories = ['Hepsi', 'Şapka', 'Gözlük', 'Üst', 'Aksesuar'];
+    String selectedCategory = 'Hepsi';
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF171226),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      builder: (sheetContext) => StatefulBuilder(builder: (context, refreshSheet) {
+        final items = _wearableCatalog.where((item) => selectedCategory == 'Hepsi' || item['category'] == selectedCategory).toList();
+        return SafeArea(child: Padding(
+          padding: EdgeInsets.fromLTRB(18, 12, 18, MediaQuery.of(context).viewInsets.bottom + 18),
+          child: SizedBox(height: MediaQuery.of(context).size.height * .78, child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(child: Container(width: 42, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(9)))),
+              const SizedBox(height: 18),
+              Row(children: [
+                const Expanded(child: Text('FITPET BOUTIQUE', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 1))),
+                Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(color: const Color(0xFFFFC857).withValues(alpha: .14), borderRadius: BorderRadius.circular(14)),
+                  child: Row(children: [const Icon(Icons.monetization_on_rounded, color: Color(0xFFFFC857), size: 18), const SizedBox(width: 5), Text('\$_coins', style: const TextStyle(color: Color(0xFFFFD36E), fontWeight: FontWeight.w900))])),
+              ]),
+              const SizedBox(height: 6),
+              const Text('Dostunun tarzını oluştur. Aldığın eşyalar koleksiyonunda kalır.', style: TextStyle(color: Color(0xFFB9AED1), fontSize: 12)),
+              const SizedBox(height: 14),
+              SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
+                for (final category in categories) Padding(padding: const EdgeInsets.only(right: 7), child: ChoiceChip(
+                  label: Text(category), selected: selectedCategory == category,
+                  onSelected: (_) => refreshSheet(() => selectedCategory = category),
+                  selectedColor: const Color(0xFFA78BFA), backgroundColor: const Color(0xFF29213E),
+                  labelStyle: TextStyle(color: selectedCategory == category ? const Color(0xFF171226) : Colors.white, fontWeight: FontWeight.w800),
+                  side: BorderSide.none,
+                )),
+              ])),
+              const SizedBox(height: 12),
+              Expanded(child: GridView.builder(
+                itemCount: items.length, gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2, mainAxisSpacing: 11, crossAxisSpacing: 11, childAspectRatio: .88),
+                itemBuilder: (context, index) {
+                  final item = items[index];
+                  final id = item['id'] as String;
+                  final owned = _ownedWearables.contains(id);
+                  final equipped = _equippedWearables[item['category']] == id;
+                  final price = item['price'] as int;
+                  return Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(color: const Color(0xFF241D38), borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: equipped ? const Color(0xFFFF6BCB) : const Color(0xFF3A3155), width: equipped ? 1.5 : 1)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(child: Center(child: Text(item['icon'] as String, style: const TextStyle(fontSize: 43)))),
+                      Text(item['name'] as String, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                      const SizedBox(height: 3),
+                      Text('\${item['rarity']} • \${item['category']}', style: const TextStyle(color: Color(0xFFB9AED1), fontSize: 10)),
+                      const SizedBox(height: 8),
+                      SizedBox(width: double.infinity, child: FilledButton(
+                        onPressed: equipped ? null : () async {
+                          if (!owned) {
+                            if (_coins < price) {
+                              ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: Text('Bu eşya için yeterli jetonun yok. Görevleri tamamlayıp jeton kazan!')));
+                              return;
+                            }
+                            setState(() { _coins -= price; _ownedWearables.add(id); });
+                            await widget.prefs.setInt('coins', _coins);
+                            await widget.prefs.setStringList('ownedWearables', _ownedWearables.toList());
+                          }
+                          setState(() => _equippedWearables[item['category'] as String] = id);
+                          await widget.prefs.setString('equippedWearables', jsonEncode(_equippedWearables));
+                          refreshSheet(() {});
+                        },
+                        style: FilledButton.styleFrom(
+                          backgroundColor: equipped ? const Color(0xFFFF6BCB) : owned ? const Color(0xFF64D9FF) : const Color(0xFFA78BFA),
+                          foregroundColor: const Color(0xFF171226), padding: const EdgeInsets.symmetric(vertical: 9),
+                          textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900)),
+                        child: Text(equipped ? 'GİYİLİ' : owned ? 'GİY' : '🪙 $price  •  SATIN AL'),
+                      )),
+                    ]),
+                  );
+                },
+              )),
+            ],
+          )),
+        ));
+      }),
+    );
   }
 
   Future<void> _petInteraction() async {
@@ -530,6 +637,18 @@ class _FitPetHomeState extends State<FitPetHome> {
                   border: Border.all(color: const Color(0xFFFF6BCB).withValues(alpha: .65), width: 2))),
                 Positioned(top: 3, right: 5, child: Icon(Icons.auto_awesome_rounded, color: const Color(0xFF64D9FF), size: 21)),
                 _AnimatedPetAvatar(pet: _pet, enable3d: widget.enable3d),
+          for (final entry in _equippedWearables.entries)
+            Positioned(
+              top: entry.key == 'Şapka' ? 4 : entry.key == 'Gözlük' ? 57 : entry.key == 'Üst' ? 104 : 137,
+              right: entry.key == 'Aksesuar' ? 43 : 68,
+              child: IgnorePointer(child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(color: const Color(0xFF171226).withValues(alpha: .82), shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFFF6BCB).withValues(alpha: .8))),
+                child: Text(_wearableCatalog.firstWhere((item) => item['id'] == entry.value)['icon'] as String,
+                  style: const TextStyle(fontSize: 21)),
+              )),
+            ),
               ])),
               const SizedBox(width: 10),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -748,6 +867,16 @@ class _FitPetHomeState extends State<FitPetHome> {
             style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFF6BCB), foregroundColor: const Color(0xFF24152F),
               padding: const EdgeInsets.symmetric(vertical: 13), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))))),
         ]),
+        const SizedBox(height: 11),
+        SizedBox(width: double.infinity, child: FilledButton.icon(
+          onPressed: _openWearableShop,
+          icon: const Icon(Icons.storefront_rounded),
+          label: const Text('KIYAFET MAĞAZASINI AÇ'),
+          style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFFC857), foregroundColor: const Color(0xFF24152F)),
+        )),
+        const SizedBox(height: 8),
+        Text('JETON: \$_coins  •  \${_ownedWearables.length} / \${_wearableCatalog.length} KOLEKSİYON',
+          style: const TextStyle(color: Color(0xFFFFD36E), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .7)),
       ]),
     );
   }
