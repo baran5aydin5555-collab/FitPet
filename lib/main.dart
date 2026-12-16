@@ -944,6 +944,15 @@ class _FitPetHomeState extends State<FitPetHome> {
   }
 
   Widget _section(BuildContext context, int index) {
+    Map<String, dynamic>? activeProgram;
+    final activeProgramJson = widget.prefs.getString('activeWorkoutProgram');
+    if (activeProgramJson != null) {
+      try {
+        activeProgram = Map<String, dynamic>.from(jsonDecode(activeProgramJson) as Map);
+      } catch (_) {
+        activeProgram = null;
+      }
+    }
     final title = index < _pages.length ? _pages[index] : 'FitPet';
     final details = <int, String>{
       1: 'Companion dostunu seç, tanı ve birlikte gelişin.',
@@ -1073,6 +1082,46 @@ class _FitPetHomeState extends State<FitPetHome> {
             context, Icons.add_circle_outline_rounded, 'Kayıt ekle', _addWorkout,
           )),
         ]),
+        if (activeProgram != null) ...[
+          const SizedBox(height: 18),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Container(
+              decoration: const BoxDecoration(gradient: LinearGradient(
+                begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [Color(0xFF30234F), Color(0xFF1C1730)])),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 10), child: Row(children: [
+                  const Icon(Icons.workspace_premium_rounded, color: Color(0xFFFFB45E), size: 23),
+                  const SizedBox(width: 9),
+                  const Expanded(child: Text('AKTİF PROGRAMIN', style: TextStyle(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w900, color: Color(0xFFFFB45E)))),
+                  TextButton(onPressed: _generateWorkoutPlan, child: const Text('Değiştir')),
+                ])),
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(
+                  activeProgram['name'] as String? ?? 'Antrenman programı',
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900))),
+                Padding(padding: const EdgeInsets.fromLTRB(16, 5, 16, 14), child: Text(
+                  '${activeProgram['daysPerWeek'] ?? 0} gün / hafta  •  ${activeProgram['durationMinutes'] ?? 0} dk  •  ${activeProgram['experience'] ?? 'Başlangıç'}',
+                  style: const TextStyle(color: Color(0xFFB9AED1), fontSize: 12))),
+                ExpansionTile(
+                  tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+                  title: const Text('Haftalık antrenman planını görüntüle', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                  children: [
+                    for (final session in (activeProgram['sessions'] as List? ?? const []))
+                      ListTile(
+                        dense: true,
+                        leading: Icon((session['isRecovery'] == true) ? Icons.self_improvement_rounded : Icons.fitness_center_rounded,
+                          color: (session['isRecovery'] == true) ? const Color(0xFF64D9FF) : const Color(0xFFA78BFA)),
+                        title: Text('${session['day']} • ${session['title']}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                        subtitle: Text((session['exercises'] as List? ?? const []).join('  •  '),
+                          maxLines: 2, overflow: TextOverflow.ellipsis),
+                      ),
+                  ],
+                ),
+              ]),
+            ),
+          ),
+        ],
         const SizedBox(height: 22),
         Row(children: [
           Expanded(child: Text('Antrenman geçmişin', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
