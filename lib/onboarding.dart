@@ -78,13 +78,13 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   Widget page(ThemeData theme) {
     if (step == 0) {
       return Column(key: const ValueKey(0), mainAxisAlignment: MainAxisAlignment.center, children: [
-        Container(width: 190, height: 190, decoration: BoxDecoration(shape: BoxShape.circle,
+        Container(width: 160, height: 160, decoration: BoxDecoration(shape: BoxShape.circle,
           gradient: RadialGradient(colors: [const Color(0xFFB7CFC0).withValues(alpha: .32), Colors.transparent])),
-          child: Center(child: ClipOval(child: Image.asset('assets/fitpet_fox_icon.webp', width: 164, height: 164, fit: BoxFit.cover)))),
-        const SizedBox(height: 22),
+          child: Center(child: ClipOval(child: Image.asset('assets/fitpet_fox_icon.webp', width: 140, height: 140, fit: BoxFit.cover)))),
+        const SizedBox(height: 16),
         Text('Antrenman yap. Görevleri tamamla. Seviye atla.', textAlign: TextAlign.center,
           style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900)),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         Text('Kendi karakterini geliştir, antrenman serini koru ve tilki dostunla yeni seviyelerin kilidini aç.',
           textAlign: TextAlign.center, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
       ]);
