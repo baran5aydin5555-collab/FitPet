@@ -307,7 +307,7 @@ class _FitPetHomeState extends State<FitPetHome> {
                 const Expanded(child: Text('FITPET BOUTIQUE', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 1))),
                 Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(color: const Color(0xFFFFC857).withValues(alpha: .14), borderRadius: BorderRadius.circular(14)),
-                  child: Row(children: [const Icon(Icons.monetization_on_rounded, color: Color(0xFFFFC857), size: 18), const SizedBox(width: 5), Text('\$_coins', style: const TextStyle(color: Color(0xFFFFD36E), fontWeight: FontWeight.w900))])),
+                  child: Row(children: [const Icon(Icons.monetization_on_rounded, color: Color(0xFFFFC857), size: 18), const SizedBox(width: 5), Text('$_coins', style: const TextStyle(color: Color(0xFFFFD36E), fontWeight: FontWeight.w900))])),
               ]),
               const SizedBox(height: 6),
               const Text('Dostunun tarzını oluştur. Aldığın eşyalar koleksiyonunda kalır.', style: TextStyle(color: Color(0xFFB9AED1), fontSize: 12)),
@@ -339,7 +339,7 @@ class _FitPetHomeState extends State<FitPetHome> {
                       Expanded(child: Center(child: Text(item['icon'] as String, style: const TextStyle(fontSize: 43)))),
                       Text(item['name'] as String, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
                       const SizedBox(height: 3),
-                      Text('\${item['rarity']} • \${item['category']}', style: const TextStyle(color: Color(0xFFB9AED1), fontSize: 10)),
+                      Text('${item['rarity']} • ${item['category']}', style: const TextStyle(color: Color(0xFFB9AED1), fontSize: 10)),
                       const SizedBox(height: 8),
                       SizedBox(width: double.infinity, child: FilledButton(
                         onPressed: equipped ? null : () async {
@@ -875,7 +875,7 @@ class _FitPetHomeState extends State<FitPetHome> {
           style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFFC857), foregroundColor: const Color(0xFF24152F)),
         )),
         const SizedBox(height: 8),
-        Text('JETON: \$_coins  •  \${_ownedWearables.length} / \${_wearableCatalog.length} KOLEKSİYON',
+        Text('JETON: $_coins  •  ${_ownedWearables.length} / ${_wearableCatalog.length} KOLEKSİYON',
           style: const TextStyle(color: Color(0xFFFFD36E), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .7)),
       ]),
     );
