@@ -16,7 +16,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   bool saving = false;
   final userName = TextEditingController();
   final petName = TextEditingController(text: 'Luna');
-  static const animals = ['🐺', '🦊', '🐱', '🐶', '🐼', '🐰', '🦁', '🐯', '🦌', '🐻'];
+  static const animals = ['🦊', '🐱', '🐶', '🐼', '🐰', '🦁', '🐯', '🦌', '🐻', '🐨'];
   static const goals = ['Kas geliştirme', 'Yağ kaybı', 'Güç kazanma', 'Dayanıklılık', 'Formda kalma', 'Kilo alma'];
 
   @override
@@ -82,10 +82,10 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           gradient: RadialGradient(colors: [const Color(0xFFB7CFC0).withValues(alpha: .32), Colors.transparent])),
           child: Center(child: ClipOval(child: Image.asset('assets/fitpet_fox_icon.webp', width: 164, height: 164, fit: BoxFit.cover)))),
         const SizedBox(height: 22),
-        Text('Gelişimin bir maceraya dönüşsün.', textAlign: TextAlign.center,
+        Text('Antrenman yap. Görevleri tamamla. Seviye atla.', textAlign: TextAlign.center,
           style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900)),
         const SizedBox(height: 12),
-        Text('Antrenmanlarını takip et, hedeflerine yaklaş ve Companion dostunla birlikte geliş.',
+        Text('Kendi karakterini geliştir, antrenman serini koru ve tilki dostunla yeni seviyelerin kilidini aç.',
           textAlign: TextAlign.center, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
       ]);
     }
@@ -93,7 +93,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       return Column(key: const ValueKey(1), crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Companion dostunu seç', style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900)),
         const SizedBox(height: 8),
-        const Text('İlk dostun gerçek hayvanlardan biri olacak.'),
+        const Text('Macera arkadaşını seç. Birlikte görevleri tamamlayıp seviye atlayacaksınız.'),
         const SizedBox(height: 20),
         Expanded(child: GridView.count(crossAxisCount: 3, mainAxisSpacing: 12, crossAxisSpacing: 12,
           children: [for (final animal in animals) InkWell(
