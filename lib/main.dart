@@ -673,18 +673,21 @@ class _FitPetHomeState extends State<FitPetHome> {
                   border: Border.all(color: const Color(0xFFFF6BCB).withValues(alpha: .65), width: 2))),
                 Positioned(top: 3, right: 5, child: Icon(Icons.auto_awesome_rounded, color: const Color(0xFF64D9FF), size: 21)),
                 _AnimatedPetAvatar(pet: _pet, enable3d: widget.enable3d),
-          for (final entry in _equippedWearables.entries)
-            Positioned(
-              top: entry.key == 'Şapka' ? 4 : entry.key == 'Gözlük' ? 57 : entry.key == 'Üst' ? 104 : 137,
-              right: entry.key == 'Aksesuar' ? 43 : 68,
-              child: IgnorePointer(child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(color: const Color(0xFF171226).withValues(alpha: .82), shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFFF6BCB).withValues(alpha: .8))),
-                child: Text(_wearableCatalog.firstWhere((item) => item['id'] == entry.value)['icon'] as String,
-                  style: const TextStyle(fontSize: 21)),
-              )),
-            ),
+          ..._equippedWearables.entries.map((entry) {
+            final item = _wearableCatalog.firstWhere((item) => item['id'] == entry.value);
+            final icon = item['icon'] as String;
+            final category = entry.key;
+            // Wearables are drawn directly over the pet silhouette, without shop badges.
+            final double top = category == 'Şapka' ? 5 : category == 'Gözlük' ? 49 : category == 'Üst' ? 88 : 116;
+            final double right = category == 'Aksesuar' ? 38 : 48;
+            final double size = category == 'Üst' ? 43 : category == 'Şapka' ? 37 : category == 'Gözlük' ? 34 : 31;
+            return Positioned(
+              top: top,
+              right: right,
+              child: IgnorePointer(child: Text(icon, style: TextStyle(fontSize: size,
+                shadows: const [Shadow(color: Color(0x99000000), blurRadius: 7, offset: Offset(1, 3))]))),
+            );
+          }),
               ])),
               const SizedBox(width: 10),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -872,6 +875,18 @@ class _FitPetHomeState extends State<FitPetHome> {
           Container(width: 128, height: 128, decoration: BoxDecoration(shape: BoxShape.circle,
             border: Border.all(color: const Color(0xFFFF6BCB).withValues(alpha: .35), width: 1.5))),
           _AnimatedPetAvatar(pet: _pet, enable3d: widget.enable3d),
+          ..._equippedWearables.entries.map((entry) {
+            final item = _wearableCatalog.firstWhere((item) => item['id'] == entry.value);
+            final category = entry.key;
+            final icon = item['icon'] as String;
+            return Positioned(
+              top: category == 'Şapka' ? 1 : category == 'Gözlük' ? 47 : category == 'Üst' ? 91 : 119,
+              right: category == 'Aksesuar' ? 48 : 62,
+              child: IgnorePointer(child: Text(icon, style: TextStyle(
+                fontSize: category == 'Üst' ? 43 : category == 'Şapka' ? 37 : 32,
+                shadows: const [Shadow(color: Color(0xAA000000), blurRadius: 7, offset: Offset(1, 3))]))),
+            );
+          }),
           const Positioned(top: 9, right: 74, child: Icon(Icons.auto_awesome_rounded, color: Color(0xFF64D9FF), size: 19)),
           const Positioned(bottom: 13, left: 64, child: Icon(Icons.bolt_rounded, color: Color(0xFFFFB45E), size: 18)),
         ])),
