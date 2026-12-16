@@ -1876,7 +1876,7 @@ class _AnimatedPetAvatar extends StatelessWidget {
   // CC0 low-poly wolf GLB. The model is a genuine 3D mesh, not an emoji or a rendered image.
   static const Map<String, String> _models = {
     '🐺': 'https://cdn.mint.gg/owned-artifacts/daded78493d3325e059274a8e00d6f49f46e78279037d5191ab058929eaefc8f',
-    '🦊': 'https://cdn.mint.gg/owned-artifacts/346174a7144d9147e7ab9519738a70c94e125af880dece7dd7e76e09cbf28ee2',
+    '🦊': 'https://cdn.mint.gg/owned-artifacts/8154d0e82c38c7ab6d2f90cc5643e8e519c363e006a8c4719243a36fcad37557',
     '🐱': 'https://cdn.mint.gg/owned-artifacts/59d0bcd2bcbb84cf26430d14743dede2d653d72da53652c809be48c95d5e380c',
     '🐶': 'https://cdn.mint.gg/owned-artifacts/a4e42337d863343e6b83960ff9fb3b8971b2a491c9c6dcea89a6dd8a8f590626',
     '🐼': 'https://cdn.mint.gg/owned-artifacts/02dd142f24e1cc9e6680eb7592af321eb5005f8b8dca4b9fb3ac9155365c60cc',
