@@ -11,7 +11,7 @@ void main() {
     await tester.pumpWidget(const FitPetApp(enable3d: false));
     await tester.pumpAndSettle();
 
-    expect(find.text('Gelişimin bir maceraya dönüşsün.'), findsOneWidget);
+    expect(find.text('Antrenman yap. Görevleri tamamla. Seviye atla.'), findsOneWidget);
     await tester.tap(find.text('Devam et'));
     await tester.pumpAndSettle();
 
