@@ -144,7 +144,7 @@ class _FitPetHomeState extends State<FitPetHome> {
     _coins = widget.prefs.getInt('coins') ?? 500;
     _ownedWearables = (widget.prefs.getStringList('ownedWearables') ?? ['cap_basic']).toSet();
     _equippedWearables = Map<String, String>.from(jsonDecode(widget.prefs.getString('equippedWearables') ?? '{}') as Map);
-    _pet = widget.prefs.getString('pet') ?? '🐺';
+    _pet = widget.prefs.getString('pet') == '🐺' ? '🦊' : (widget.prefs.getString('pet') ?? '🦊');
     _petName = widget.prefs.getString('petName') ?? 'Luna';
     _userName = widget.prefs.getString('userName') ?? 'Dostum';
     _goal = widget.prefs.getString('goal') ?? 'Formda kalma';
@@ -1876,7 +1876,7 @@ class _AnimatedPetAvatar extends StatelessWidget {
   // CC0 low-poly wolf GLB. The model is a genuine 3D mesh, not an emoji or a rendered image.
   static const Map<String, String> _models = {
     '🐺': 'https://cdn.mint.gg/owned-artifacts/daded78493d3325e059274a8e00d6f49f46e78279037d5191ab058929eaefc8f',
-    '🦊': 'https://cdn.mint.gg/owned-artifacts/45d826043d99d31be8fc5d3273db714f7bf42e739fc2e9fd34281bb6268360eb',
+    '🦊': 'https://cdn.mint.gg/owned-artifacts/346174a7144d9147e7ab9519738a70c94e125af880dece7dd7e76e09cbf28ee2',
     '🐱': 'https://cdn.mint.gg/owned-artifacts/59d0bcd2bcbb84cf26430d14743dede2d653d72da53652c809be48c95d5e380c',
     '🐶': 'https://cdn.mint.gg/owned-artifacts/a4e42337d863343e6b83960ff9fb3b8971b2a491c9c6dcea89a6dd8a8f590626',
     '🐼': 'https://cdn.mint.gg/owned-artifacts/02dd142f24e1cc9e6680eb7592af321eb5005f8b8dca4b9fb3ac9155365c60cc',
