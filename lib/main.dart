@@ -952,11 +952,40 @@ class _FitPetHomeState extends State<FitPetHome> {
       4: 'Küçük görevleri tamamla, XP ve rozetler kazan.',
       5: 'Alışkanlıklarını ve ilerlemeni tek yerde incele.',
     };
-    return ListView(padding: const EdgeInsets.all(20), children: [
-      Text(title, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
-      const SizedBox(height: 8),
-      Text(details[index] ?? 'FitPet hesabın ve kişisel ayarların.'),
-      const SizedBox(height: 22),
+    final accent = index == 3 ? const Color(0xFF64D9FF) : index == 2 ? const Color(0xFFA78BFA) : const Color(0xFFFF6BCB);
+    final icon = index == 1 ? Icons.pets_rounded : index == 2 ? Icons.fitness_center_rounded : index == 3 ? Icons.restaurant_rounded : index == 4 ? Icons.flag_rounded : Icons.insights_rounded;
+    return ListView(padding: const EdgeInsets.fromLTRB(18, 10, 18, 28), children: [
+      Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(26),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [Color(0xFF30234F), Color(0xFF1C1730), Color(0xFF171226)]),
+          border: Border.all(color: accent.withValues(alpha: .35)),
+          boxShadow: [BoxShadow(color: accent.withValues(alpha: .10), blurRadius: 26, offset: const Offset(0, 10))],
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Container(width: 44, height: 44, decoration: BoxDecoration(color: accent.withValues(alpha: .16), borderRadius: BorderRadius.circular(15)),
+              child: Icon(icon, color: accent, size: 23)),
+            const Spacer(),
+            Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: .07), borderRadius: BorderRadius.circular(30)),
+              child: Text('LVL ${_level}  •  ${_xp} XP', style: const TextStyle(color: Color(0xFFE8DFFF), fontSize: 11, fontWeight: FontWeight.w900))),
+          ]),
+          const SizedBox(height: 17),
+          Text(title.toUpperCase(), style: const TextStyle(fontSize: 25, height: 1.05, letterSpacing: -.7, fontWeight: FontWeight.w900, color: Color(0xFFF5F0FF))),
+          const SizedBox(height: 7),
+          Text(details[index] ?? 'Karakterini ve kişisel ayarlarını yönet.', style: const TextStyle(color: Color(0xFFB9AED1), height: 1.35)),
+          const SizedBox(height: 16),
+          ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(
+            value: (_xp % 100) / 100, minHeight: 6, backgroundColor: Colors.white10,
+            valueColor: AlwaysStoppedAnimation<Color>(accent))),
+          const SizedBox(height: 6),
+          Text('Sonraki seviyeye ${100 - (_xp % 100)} XP', style: const TextStyle(color: Color(0xFF9D91B8), fontSize: 11, fontWeight: FontWeight.w700)),
+        ]),
+      ),
+      const SizedBox(height: 18),
       if (index == 1) ...[
         _forestHabitat(context),
         const SizedBox(height: 18),
