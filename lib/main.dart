@@ -277,7 +277,7 @@ class _FitPetHomeState extends State<FitPetHome> {
     if (mounted) _showMessage(context, '$_petName mutlu oldu • Bağ +1');
   }
 
-  int get _level => (_xp ~/ 100) + 1;
+  int get _level => (_xp ~/ 250) + 1;
 
   Future<void> _savePet() async {
     final name = _petNameController.text.trim();
