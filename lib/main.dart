@@ -125,6 +125,8 @@ class _FitPetHomeState extends State<FitPetHome> {
   List<Map<String, dynamic>> _meals = [];
   double _sleepHours = 0;
   bool _dailyQuestDone = false;
+  int _dailyXpEarned = 0;
+  DateTime? _lastPetLoveAt;
   late final TextEditingController _petNameController;
 
   @override
@@ -134,6 +136,9 @@ class _FitPetHomeState extends State<FitPetHome> {
     _water = widget.prefs.getString('waterDate') == today ? (widget.prefs.getInt('water') ?? 0) : 0;
     _sleepHours = widget.prefs.getString('sleepDate') == today ? (widget.prefs.getDouble('sleepHours') ?? 0) : 0;
     _dailyQuestDone = widget.prefs.getString('questDate') == today && widget.prefs.getBool('dailyQuestDone') == true;
+    _dailyXpEarned = widget.prefs.getString('dailyXpDate') == today ? (widget.prefs.getInt('dailyXpEarned') ?? 0) : 0;
+    final lastLove = widget.prefs.getString('lastPetLoveAt');
+    _lastPetLoveAt = lastLove == null ? null : DateTime.tryParse(lastLove);
     _xp = widget.prefs.getInt('xp') ?? 0;
     _bond = widget.prefs.getInt('bond') ?? 0;
     _coins = widget.prefs.getInt('coins') ?? 500;
@@ -221,8 +226,18 @@ class _FitPetHomeState extends State<FitPetHome> {
   }
 
   Future<void> _addXp(int value) async {
-    setState(() => _xp = (_xp + value).clamp(0, 999999));
+    // XP rewards are capped per calendar day: one quest + one workout reward (70 XP total).
+    final today = _todayKey;
+    if (widget.prefs.getString('dailyXpDate') != today) _dailyXpEarned = 0;
+    final awarded = value.clamp(0, (70 - _dailyXpEarned).clamp(0, 70));
+    if (awarded == 0) return;
+    setState(() {
+      _xp = (_xp + awarded).clamp(0, 999999);
+      _dailyXpEarned += awarded;
+    });
     await widget.prefs.setInt('xp', _xp);
+    await widget.prefs.setInt('dailyXpEarned', _dailyXpEarned);
+    await widget.prefs.setString('dailyXpDate', today);
   }
 
   Future<void> _openPetChat() async {
@@ -276,14 +291,23 @@ class _FitPetHomeState extends State<FitPetHome> {
 
   List<Map<String, dynamic>> get _wearableCatalog => [
     {'id':'cap_basic','name':'Street Cap','category':'Şapka','icon':'🧢','price':0,'rarity':'Başlangıç'},
-    {'id':'crown_gold','name':'Altın Taç','category':'Şapka','icon':'👑','price':350,'rarity':'Efsanevi'},
-    {'id':'beanie_pink','name':'Neon Bere','category':'Şapka','icon':'🧶','price':180,'rarity':'Nadir'},
-    {'id':'glasses_star','name':'Yıldız Gözlük','category':'Gözlük','icon':'🕶️','price':220,'rarity':'Nadir'},
-    {'id':'glasses_round','name':'Retro Gözlük','category':'Gözlük','icon':'🤓','price':160,'rarity':'Yaygın'},
-    {'id':'hoodie_purple','name':'Mor Hoodie','category':'Üst','icon':'👕','price':300,'rarity':'Destansı'},
-    {'id':'jersey_cyan','name':'Cyber Forma','category':'Üst','icon':'🥋','price':260,'rarity':'Nadir'},
-    {'id':'scarf_red','name':'Kırmızı Atkı','category':'Aksesuar','icon':'🧣','price':140,'rarity':'Yaygın'},
-    {'id':'wings','name':'Enerji Kanatları','category':'Aksesuar','icon':'🪽','price':500,'rarity':'Efsanevi'},
+    {'id':'crown_gold','name':'Altın Taç','category':'Şapka','icon':'👑','price':650,'rarity':'Efsanevi'},
+    {'id':'beanie_pink','name':'Neon Bere','category':'Şapka','icon':'🧶','price':260,'rarity':'Nadir'},
+    {'id':'bucket_lilac','name':'Lavanta Bucket','category':'Şapka','icon':'👒','price':320,'rarity':'Nadir'},
+    {'id':'halo','name':'Işık Halosu','category':'Şapka','icon':'😇','price':900,'rarity':'Efsanevi'},
+    {'id':'glasses_star','name':'Yıldız Gözlük','category':'Gözlük','icon':'🕶️','price':280,'rarity':'Nadir'},
+    {'id':'glasses_round','name':'Retro Gözlük','category':'Gözlük','icon':'🤓','price':220,'rarity':'Yaygın'},
+    {'id':'glasses_pixel','name':'Pixel Gözlük','category':'Gözlük','icon':'😎','price':420,'rarity':'Destansı'},
+    {'id':'hoodie_purple','name':'Mor Hoodie','category':'Üst','icon':'👕','price':420,'rarity':'Destansı'},
+    {'id':'jersey_cyan','name':'Cyber Forma','category':'Üst','icon':'🥋','price':360,'rarity':'Nadir'},
+    {'id':'hoodie_pink','name':'Pembe Oversize','category':'Üst','icon':'🩷','price':480,'rarity':'Destansı'},
+    {'id':'sweater','name':'Krem Kazak','category':'Üst','icon':'🧥','price':390,'rarity':'Nadir'},
+    {'id':'scarf_red','name':'Kırmızı Atkı','category':'Aksesuar','icon':'🧣','price':190,'rarity':'Yaygın'},
+    {'id':'wings','name':'Enerji Kanatları','category':'Aksesuar','icon':'🪽','price':850,'rarity':'Efsanevi'},
+    {'id':'bow','name':'Saten Fiyonk','category':'Aksesuar','icon':'🎀','price':240,'rarity':'Nadir'},
+    {'id':'backpack','name':'Mini Sırt Çantası','category':'Aksesuar','icon':'🎒','price':520,'rarity':'Destansı'},
+    {'id':'flower','name':'Papatya Tacı','category':'Aksesuar','icon':'🌼','price':300,'rarity':'Nadir'},
+    {'id':'necklace','name':'Altın Kolye','category':'Aksesuar','icon':'📿','price':580,'rarity':'Efsanevi'},
   ];
 
   Future<void> _openWearableShop() async {
@@ -374,13 +398,25 @@ class _FitPetHomeState extends State<FitPetHome> {
   }
 
   Future<void> _petInteraction() async {
-    if (_bond >= 100) {
-      _showMessage(context, '$_petName ile bağınız zaten çok güçlü!');
+    final now = DateTime.now();
+    const cooldown = Duration(hours: 1);
+    if (_lastPetLoveAt != null && now.difference(_lastPetLoveAt!) < cooldown) {
+      final remaining = cooldown - now.difference(_lastPetLoveAt!);
+      final minutes = remaining.inMinutes + (remaining.inSeconds % 60 == 0 ? 0 : 1);
+      _showMessage(context, '$_petName tekrar sevilmek için ${minutes} dakika bekliyor. 🐾');
       return;
     }
-    setState(() => _bond = (_bond + 1).clamp(0, 100));
+    if (_bond >= 100) {
+      _showMessage(context, '$_petName ile bağınız zaten çok güçlü! ❤️');
+      return;
+    }
+    setState(() {
+      _bond = (_bond + 2).clamp(0, 100);
+      _lastPetLoveAt = now;
+    });
     await widget.prefs.setInt('bond', _bond);
-    if (mounted) _showMessage(context, '$_petName mutlu oldu • Bağ +1');
+    await widget.prefs.setString('lastPetLoveAt', now.toIso8601String());
+    if (mounted) _showMessage(context, '$_petName çok mutlu oldu • Sevgi +2 ❤️ Bir saat sonra tekrar sevebilirsin.');
   }
 
   int get _level => (_xp ~/ 250) + 1;
@@ -1777,8 +1813,10 @@ class _FitPetHomeState extends State<FitPetHome> {
     };
     setState(() => _workouts.add(entry));
     await widget.prefs.setString('workouts', jsonEncode(_workouts));
+    final xpBefore = _xp;
     await _addXp(20);
-    if (mounted) _showMessage(context, 'Antrenman kaydedildi • +20 XP');
+    final earned = _xp - xpBefore;
+    if (mounted) _showMessage(context, earned > 0 ? 'Antrenman kaydedildi • +$earned XP' : 'Antrenman kaydedildi • Bugünkü XP sınırına ulaştın.');
   }
 
   Widget _programMeta(IconData icon, String label) {
