@@ -1,7 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fitpet/fitness_catalog.dart';
+import 'package:fitpet/content_library.dart';
 
 void main() {
+  test('content library contains curated distinct entries instead of generated duplicates', () {
+    expect(fitPetContentLibrary.length, 40);
+    expect(fitPetContentLibrary.map((item) => item.title).toSet().length, 40);
+    expect(searchFitPetContent('Goblet squat', category: 'Egzersiz'), hasLength(1));
+    expect(searchFitPetContent('', category: 'Yemek fikri').length, greaterThan(5));
+  });
+
   test('exercise search matches names, muscle groups and equipment', () {
     expect(searchExercises('squat').map((e) => e.name), contains('Squat'));
     expect(searchExercises('Göğüs').length, greaterThan(0));
