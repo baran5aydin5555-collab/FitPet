@@ -54,7 +54,6 @@ class _FitPetAppState extends State<FitPetApp> {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFFA78BFA);
     return MaterialApp(
       title: 'FitPet',
       debugShowCheckedModeBanner: false,
@@ -493,7 +492,7 @@ class _FitPetHomeState extends State<FitPetHome> {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('MERHABA, $_userName', style: const TextStyle(color: Color(0xFFFF6BCB), fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.7)),
             const SizedBox(height: 4),
-            const Text('Macera devam ediyor.', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+            Text('Macera devam ediyor • ${_todayLabel()}.', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: -.8)),
           ])),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
@@ -610,6 +609,40 @@ class _FitPetHomeState extends State<FitPetHome> {
           Expanded(child: _miniGoal(context, Icons.bedtime_rounded, 'Uyku', _sleepHours == 0 ? '—' : '${_sleepHours.toStringAsFixed(1)}s', (_sleepHours / 8).clamp(0.0, 1.0), const Color(0xFFA78BFA), _logSleep)),
         ]),
         const SizedBox(height: 20),
+        Row(children: [
+          const Text('HAFTALIK AKTİVİTE', style: TextStyle(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
+          const Spacer(),
+          Text('$_weeklyWorkoutCount antrenman', style: const TextStyle(color: Color(0xFFB9AED1), fontSize: 11, fontWeight: FontWeight.w700)),
+        ]),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+          decoration: BoxDecoration(color: const Color(0xFF1C1730), borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFF342B50))),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            for (final day in _weeklyActivity)
+              Expanded(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text('${day['count']}', style: const TextStyle(fontSize: 10, color: Color(0xFFB9AED1), fontWeight: FontWeight.w800)),
+                const SizedBox(height: 6),
+                Container(
+                  height: 54,
+                  alignment: Alignment.bottomCenter,
+                  child: Container(
+                    width: 13,
+                    height: (8 + ((day['count'] as int).clamp(0, 3) * 14)).toDouble(),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      gradient: const LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter,
+                        colors: [Color(0xFF8066C5), Color(0xFFFF6BCB)]),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(day['label'] as String, style: const TextStyle(fontSize: 10, color: Color(0xFFB9AED1), fontWeight: FontWeight.w700)),
+              ])),
+          ]),
+        ),
+        const SizedBox(height: 20),
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF242044), Color(0xFF172D43)]),
@@ -638,168 +671,6 @@ class _FitPetHomeState extends State<FitPetHome> {
         ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: progress.clamp(0, 1), minHeight: 5, backgroundColor: const Color(0xFF241D3B), valueColor: AlwaysStoppedAnimation(color))),
       ])));
   }
-  Widget _petCard(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-          colors: [Color(0xFF211A38), Color(0xFF30234F), Color(0xFF5D46A8)]),
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: const Color(0xFF8B72D8).withValues(alpha: .45)),
-        boxShadow: const [BoxShadow(color: Color(0x33213F30), blurRadius: 28, offset: Offset(0, 14))],
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .18),
-                  borderRadius: BorderRadius.circular(30),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.pets_rounded, color: Colors.white, size: 14),
-                    SizedBox(width: 6),
-                    Text('SENİN COMPANION’IN', style: TextStyle(
-                      color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900,
-                      letterSpacing: 1.0,
-                    )),
-                  ],
-                ),
-              ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF493D68),
-                  borderRadius: BorderRadius.circular(30),
-                ),
-                child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.circle, size: 7, color: Color(0xFF66D9B5)),
-                  SizedBox(width: 6),
-                  Text('Keyfi yerinde', style: TextStyle(
-                    color: Color(0xFF66D9B5), fontSize: 10, fontWeight: FontWeight.w800,
-                  )),
-                ]),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 174,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Container(
-                  width: 154, height: 154,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFFFFB45E).withValues(alpha: .30),
-                    border: Border.all(color: Colors.white.withValues(alpha: .35), width: 2),
-                  ),
-                ),
-                Positioned(
-                  top: 19, right: 46,
-                  child: Icon(Icons.auto_awesome_rounded, color: Colors.white.withValues(alpha: .9), size: 20),
-                ),
-                Positioned(
-                  left: 48, top: 42,
-                  child: Icon(Icons.auto_awesome_rounded, color: Colors.white.withValues(alpha: .7), size: 13),
-                ),
-                _AnimatedPetAvatar(pet: _pet, enable3d: widget.enable3d),
-                Positioned(
-                  bottom: 4,
-                  child: Container(
-                    width: 94, height: 12,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF100D1C).withValues(alpha: .32),
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Text(_petName, style: const TextStyle(
-            color: Colors.white, fontSize: 25, fontWeight: FontWeight.w900, letterSpacing: -.6,
-          )),
-          const SizedBox(height: 4),
-          const Text('Bugün birlikte harika şeyler başarabiliriz!',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Color(0xFFF0EAFE), fontSize: 12, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 17),
-          Container(
-            padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: .15),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white.withValues(alpha: .16)),
-            ),
-            child: Column(children: [
-              Row(children: [
-                const Icon(Icons.favorite_rounded, color: Color(0xFFFFA6C8), size: 17),
-                const SizedBox(width: 7),
-                const Text('Aranızdaki bağ', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
-                const Spacer(),
-                Text('$_bond / 100', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900)),
-              ]),
-              const SizedBox(height: 9),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: LinearProgressIndicator(
-                  value: _bond / 100, minHeight: 7,
-                  backgroundColor: Colors.white.withValues(alpha: .25),
-                  valueColor: const AlwaysStoppedAnimation(Color(0xFFFFD68A)),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(children: [
-                const Icon(Icons.stars_rounded, color: Color(0xFFFFD68A), size: 17),
-                const SizedBox(width: 6),
-                Text('Seviye $_level', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
-                const Spacer(),
-                Text('$_xp XP', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
-              ]),
-            ]),
-          ),
-          const SizedBox(height: 13),
-          Row(children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: _petInteraction,
-                icon: const Icon(Icons.favorite_rounded, size: 17),
-                label: const Text('Sev ve ilgilen'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: Colors.white70),
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                ),
-              ),
-            ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: () => setState(() => _tab = 1),
-                icon: const Icon(Icons.arrow_forward_rounded, size: 17),
-                label: const Text('Yanına git'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF9C86E8),
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                ),
-              ),
-            ),
-          ]),
-        ],
-      ),
-    );
-  }
-
   Widget _metric(BuildContext context, String title, String value, String subtitle, IconData icon) {
     return Card(child: Padding(
       padding: const EdgeInsets.all(15),
