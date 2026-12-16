@@ -35,14 +35,14 @@ void main() {
     await tester.pumpAndSettle();
 
     // The dashboard is a lazy ListView, so verify its visible header first.
-    expect(find.text('Merhaba, Deniz!'), findsOneWidget);
+    expect(find.text('MERHABA, DENİZ'), findsOneWidget);
     expect(find.text('Misket'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.text('Günlük hedefler'),
+      find.text('GÜNLÜK GÖREV ROTASI'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Günlük hedefler'), findsOneWidget);
+    expect(find.text('GÜNLÜK GÖREV ROTASI'), findsOneWidget);
   });
 }
