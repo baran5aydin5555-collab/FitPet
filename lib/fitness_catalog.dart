@@ -30,6 +30,19 @@ const exerciseCatalog = <Exercise>[
   Exercise(name: 'Plank', muscleGroup: 'Karın', equipment: 'Vücut ağırlığı', instructions: 'Dirsekleri omuz altında konumlandır. Baş, kalça ve topukları aynı hizada tut.', secondaryMuscles: ['Omuz']),
   Exercise(name: 'Dead Bug', muscleGroup: 'Karın', equipment: 'Vücut ağırlığı', instructions: 'Bel boşluğunu kontrollü koru. Karşı kol ve bacağı yavaşça uzatıp başlangıca dön.', secondaryMuscles: []),
   Exercise(name: 'Calf Raise', muscleGroup: 'Baldır', equipment: 'Vücut ağırlığı / dambıl', instructions: 'Dengeyi koru. Topukları yükselt, tepede kısa bekle ve yavaşça indir.', secondaryMuscles: []),
+  Exercise(name: 'Incline Dumbbell Press', muscleGroup: 'Göğüs', equipment: 'Eğimli bench / dambıl', instructions: 'Bench açısını hafif eğimli ayarla. Kürek kemiklerini sabitle; dambılları üst göğüs hizasına kontrollü indirip yukarı it.', secondaryMuscles: ['Triceps', 'Ön omuz']),
+  Exercise(name: 'Chest Supported Row', muscleGroup: 'Sırt', equipment: 'Eğimli bench / dambıl', instructions: 'Göğsünü sehpaya dayalı tut. Dirsekleri geriye çekerek kürek kemiklerini yaklaştır; ağırlığı savurmadan indir.', secondaryMuscles: ['Biceps', 'Arka omuz']),
+  Exercise(name: 'Seated Cable Row', muscleGroup: 'Sırt', equipment: 'Kablo makinesi', instructions: 'Omurganı nötr tut. Tutacağı gövdene doğru çek, omuzlarını kulaklarından uzak tut ve kontrollü bırak.', secondaryMuscles: ['Biceps']),
+  Exercise(name: 'Leg Press', muscleGroup: 'Bacak', equipment: 'Leg press makinesi', instructions: 'Belini sırtlıktan ayırmadan platformu kontrollü indir. Dizlerini kilitlemeden topuklarınla it.', secondaryMuscles: ['Kalça']),
+  Exercise(name: 'Leg Extension', muscleGroup: 'Bacak', equipment: 'Leg extension makinesi', instructions: 'Diz eklemini makinenin dönme ekseniyle hizala. Bacaklarını kontrollü uzat, üstte kısa sık ve yavaş indir.', secondaryMuscles: []),
+  Exercise(name: 'Seated Leg Curl', muscleGroup: 'Arka bacak', equipment: 'Leg curl makinesi', instructions: 'Kalçanı oturağa sabitle. Topuklarını aşağı ve geriye çek, dönüşü yavaşça kontrol et.', secondaryMuscles: ['Baldır']),
+  Exercise(name: 'Hip Thrust', muscleGroup: 'Kalça', equipment: 'Bench / bar veya dambıl', instructions: 'Kürek kemiklerini sehpaya yerleştir. Kalçanı kaldırırken kaburgaları aşağıda tut; belini aşırı çukurlaştırmadan tepede sık.', secondaryMuscles: ['Arka bacak']),
+  Exercise(name: 'Face Pull', muscleGroup: 'Omuz', equipment: 'Kablo / ip tutacak', instructions: 'İpi yüz hizasına çek. Dirsekleri dışarı aç, omuzları aşağıda tut ve kürek kemiklerini kontrollü yaklaştır.', secondaryMuscles: ['Arka omuz', 'Üst sırt']),
+  Exercise(name: 'Reverse Dumbbell Fly', muscleGroup: 'Omuz', equipment: 'Dambıl', instructions: 'Kalçadan öne eğil ve sırtını nötr tut. Kolları hafif bükülü şekilde yana aç; ağırlığı momentumla savurma.', secondaryMuscles: ['Üst sırt']),
+  Exercise(name: 'Hammer Curl', muscleGroup: 'Kol', equipment: 'Dambıl', instructions: 'Avuç içleri birbirine bakacak şekilde tut. Dirsekleri gövde yanında sabit tutarak dambılları kontrollü kaldırıp indir.', secondaryMuscles: ['Ön kol']),
+  Exercise(name: 'Cable Triceps Pushdown', muscleGroup: 'Kol', equipment: 'Kablo makinesi', instructions: 'Dirsekleri gövde yanında sabitle. Ön kolları aşağı uzat, üst kolları oynatmadan başlangıca dön.', secondaryMuscles: []),
+  Exercise(name: 'Bulgarian Split Squat', muscleGroup: 'Bacak', equipment: 'Bench / vücut ağırlığı veya dambıl', instructions: 'Arka ayağını sehpaya yerleştir. Öndeki ayağın tamamına basarak kontrollü alçal ve yüksel; dengeyi koru.', secondaryMuscles: ['Kalça']),
+  Exercise(name: 'Cable Crunch', muscleGroup: 'Karın', equipment: 'Kablo / ip tutacak', instructions: 'Kalçayı sabit tut. Kaburgaları leğen kemiğine yaklaştırarak gövdeyi bük; hareketi kollarla çekme.', secondaryMuscles: []),
 ];
 
 List<Exercise> searchExercises(String query) {
