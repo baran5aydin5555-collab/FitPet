@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:model_viewer_plus/model_viewer_plus.dart';
+import 'pet_avatar.dart';
 import 'onboarding.dart';
 import 'fitness_catalog.dart';
 import 'content_library.dart';
@@ -672,22 +672,7 @@ class _FitPetHomeState extends State<FitPetHome> {
                   gradient: const RadialGradient(colors: [Color(0xFF8066C5), Color(0xFF38245F)]),
                   border: Border.all(color: const Color(0xFFFF6BCB).withValues(alpha: .65), width: 2))),
                 Positioned(top: 3, right: 5, child: Icon(Icons.auto_awesome_rounded, color: const Color(0xFF64D9FF), size: 21)),
-                _AnimatedPetAvatar(pet: _pet, enable3d: widget.enable3d),
-          ..._equippedWearables.entries.map((entry) {
-            final item = _wearableCatalog.firstWhere((item) => item['id'] == entry.value);
-            final icon = item['icon'] as String;
-            final category = entry.key;
-            // Wearables are drawn directly over the pet silhouette, without shop badges.
-            final double top = category == 'Şapka' ? 5 : category == 'Gözlük' ? 49 : category == 'Üst' ? 88 : 116;
-            final double right = category == 'Aksesuar' ? 38 : 48;
-            final double size = category == 'Üst' ? 43 : category == 'Şapka' ? 37 : category == 'Gözlük' ? 34 : 31;
-            return Positioned(
-              top: top,
-              right: right,
-              child: IgnorePointer(child: Text(icon, style: TextStyle(fontSize: size,
-                shadows: const [Shadow(color: Color(0x99000000), blurRadius: 7, offset: Offset(1, 3))]))),
-            );
-          }),
+                PetAvatar(pet: _pet, outfit: _equippedWearables.values.toSet(), animate: widget.enable3d),
               ])),
               const SizedBox(width: 10),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -874,19 +859,7 @@ class _FitPetHomeState extends State<FitPetHome> {
             border: Border.all(color: const Color(0xFF8066C5).withValues(alpha: .55), width: 2))),
           Container(width: 128, height: 128, decoration: BoxDecoration(shape: BoxShape.circle,
             border: Border.all(color: const Color(0xFFFF6BCB).withValues(alpha: .35), width: 1.5))),
-          _AnimatedPetAvatar(pet: _pet, enable3d: widget.enable3d),
-          ..._equippedWearables.entries.map((entry) {
-            final item = _wearableCatalog.firstWhere((item) => item['id'] == entry.value);
-            final category = entry.key;
-            final icon = item['icon'] as String;
-            return Positioned(
-              top: category == 'Şapka' ? 1 : category == 'Gözlük' ? 47 : category == 'Üst' ? 91 : 119,
-              right: category == 'Aksesuar' ? 48 : 62,
-              child: IgnorePointer(child: Text(icon, style: TextStyle(
-                fontSize: category == 'Üst' ? 43 : category == 'Şapka' ? 37 : 32,
-                shadows: const [Shadow(color: Color(0xAA000000), blurRadius: 7, offset: Offset(1, 3))]))),
-            );
-          }),
+          PetAvatar(pet: _pet, outfit: _equippedWearables.values.toSet(), animate: widget.enable3d),
           const Positioned(top: 9, right: 74, child: Icon(Icons.auto_awesome_rounded, color: Color(0xFF64D9FF), size: 19)),
           const Positioned(bottom: 13, left: 64, child: Icon(Icons.bolt_rounded, color: Color(0xFFFFB45E), size: 18)),
         ])),
@@ -1878,49 +1851,5 @@ class _FitPetHomeState extends State<FitPetHome> {
 
   void _showMessage(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
-  }
-}
-
-
-class _AnimatedPetAvatar extends StatelessWidget {
-  const _AnimatedPetAvatar({required this.pet, this.enable3d = true});
-
-  final String pet;
-  final bool enable3d;
-
-  // CC0 low-poly wolf GLB. The model is a genuine 3D mesh, not an emoji or a rendered image.
-  static const Map<String, String> _models = {
-    '🐺': 'https://cdn.mint.gg/owned-artifacts/daded78493d3325e059274a8e00d6f49f46e78279037d5191ab058929eaefc8f',
-    '🦊': 'https://cdn.mint.gg/owned-artifacts/8154d0e82c38c7ab6d2f90cc5643e8e519c363e006a8c4719243a36fcad37557',
-    '🐱': 'https://cdn.mint.gg/owned-artifacts/59d0bcd2bcbb84cf26430d14743dede2d653d72da53652c809be48c95d5e380c',
-    '🐶': 'https://cdn.mint.gg/owned-artifacts/a4e42337d863343e6b83960ff9fb3b8971b2a491c9c6dcea89a6dd8a8f590626',
-    '🐼': 'https://cdn.mint.gg/owned-artifacts/02dd142f24e1cc9e6680eb7592af321eb5005f8b8dca4b9fb3ac9155365c60cc',
-    '🐰': 'https://cdn.mint.gg/owned-artifacts/02f0e453b83afbc2ab65262709c819ec177f2066e6e59c50621564dca1c0db13',
-    '🦁': 'https://cdn.mint.gg/owned-artifacts/6309397534c42b5406fb8be85824871b3be3a3d7860f88bb8a8983d95825bb3d',
-    '🐯': 'https://cdn.mint.gg/owned-artifacts/663edb92a2555880a6eb590678b8e3b97e12df806d8d2aebda823c8d26c2d63c',
-    '🦌': 'https://cdn.mint.gg/owned-artifacts/82a5eb742b28fff7bd6cb461f270030a3e0058be647c05aaa0c31ab3d81e9881',
-    '🐻': 'https://cdn.mint.gg/owned-artifacts/d099fa686ec1f9ccada31381461704c2fd7b4376be88a2ab165204aa8a2fad30',
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    if (!enable3d) {
-      return SizedBox(width: 220, height: 220, child: Center(child: Text(pet, style: const TextStyle(fontSize: 110))));
-    }
-    return SizedBox(
-      width: 220,
-      height: 220,
-      child: ModelViewer(
-        src: _models[pet] ?? _models['🐺']!,
-        alt: 'FitPet Companion 3D animal',
-        backgroundColor: Colors.transparent,
-        cameraControls: true,
-        autoRotate: true,
-        disableZoom: false,
-        ar: false,
-        shadowIntensity: 0.8,
-        exposure: 1.0,
-      ),
-    );
   }
 }
