@@ -435,6 +435,7 @@ class _FitPetHomeState extends State<FitPetHome> {
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 20,
