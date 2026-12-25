@@ -6,6 +6,7 @@ import 'pet_avatar.dart';
 import 'onboarding.dart';
 import 'fitness_catalog.dart';
 import 'content_library.dart';
+import 'settings_section.dart';
 
 void main() => runApp(const FitPetApp());
 
@@ -446,16 +447,6 @@ class _FitPetHomeState extends State<FitPetHome> {
           const SizedBox(width: 10),
           const Text('fitpet', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -1.1, fontSize: 23)),
         ]),
-        actions: [
-          IconButton(
-            tooltip: 'Tema',
-            onPressed: () => widget.onThemeChanged(
-              widget.themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark,
-            ),
-            icon: Icon(dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded),
-          ),
-          const SizedBox(width: 8),
-        ],
       ),
       drawer: NavigationDrawer(
         selectedIndex: _tab,
@@ -1207,8 +1198,20 @@ class _FitPetHomeState extends State<FitPetHome> {
         _actionCard(context, Icons.person_rounded, '$_userName', 'Profil adı', () => _editUserName()),
         _actionCard(context, Icons.flag_rounded, 'Hedef: $_goal', 'Antrenman önerilerini hedefin belirler. Değiştirmek için dokun.', _editGoal),
       ] else if (index == 7) ...[
-        _actionCard(context, Icons.person_outline_rounded, 'Profil', 'Kişisel bilgilerin ve hedeflerin.', () => _showMessage(context, 'Profil ekranı hazırlanıyor.')),
-        _actionCard(context, Icons.settings_outlined, 'Görünüm', 'Açık ve koyu tema arasında geçiş yap.', () => widget.onThemeChanged(widget.themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark)),
+        SettingsSection(
+          userName: _userName, petName: _petName, pet: _pet, goal: _goal,
+          onEditUserName: _editUserName,
+          onEditGoal: _editGoal,
+          onPetName: (name) { _petNameController.text = name; _savePet(); },
+          onPet: (pet) async {
+            setState(() => _pet = pet);
+            await widget.prefs.setString('pet', pet);
+          },
+          onReset: () async {
+            await widget.prefs.clear();
+            widget.onThemeChanged(ThemeMode.dark);
+          },
+        ),
       ],
     ]);
   }
